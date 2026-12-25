@@ -1,0 +1,5 @@
+interface:
+  display_name: "Make a Lesson or Course"
+  short_description: "From an idea to a finished video or course"
+  brand_color: "#1E54C7"
+  default_prompt: "Use $make-lesson to make a five minute video about how DNS works, for beginners."

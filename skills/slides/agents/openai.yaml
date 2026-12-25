@@ -1,0 +1,5 @@
+interface:
+  display_name: "Slides and Presentations"
+  short_description: "Animated slides, PDF, PowerPoint and video"
+  brand_color: "#1E54C7"
+  default_prompt: "Use $slides to make a presentation from my notes, with a PDF handout."

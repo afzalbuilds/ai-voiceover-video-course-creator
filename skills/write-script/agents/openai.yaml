@@ -1,0 +1,5 @@
+interface:
+  display_name: "Write a Video Script"
+  short_description: "Scripts for the ear, outlines and quizzes"
+  brand_color: "#1E54C7"
+  default_prompt: "Use $write-script to write the script of a video about Docker volumes."

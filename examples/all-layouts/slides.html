@@ -1,0 +1,133 @@
+<!-- title: All layouts -->
+<!-- theme: daylight -->
+<!-- A deck without a script. Notes for the speaker stand in <aside class="notes">. Copy the slide you need. -->
+
+<section class="slide title">
+  <div class="text">
+    <h1>One title, one promise</h1>
+    <p class="lead">What the viewer can do after this lesson</p>
+  </div>
+  <div class="picture"><svg data-icon="graduation" style="width:520px;height:520px"></svg></div>
+  <aside class="notes">Say what they will be able to do. Leave out who you are, that comes later.</aside>
+</section>
+
+<section class="slide say">
+  <div><h1>A slide can be one sentence, <mark data-step="2">if the sentence matters.</mark></h1></div>
+  <aside class="notes">Pause after the first half. Then the marker appears.</aside>
+</section>
+
+<section class="slide split">
+  <div class="text">
+    <h2>Words left, picture right</h2>
+    <ul class="points">
+      <li data-icon="eye" data-step="1">Show what you are talking about</li>
+      <li data-icon="list" data-step="2">Four points are the limit</li>
+      <li data-icon="clock" data-step="3">Each one appears when you say it</li>
+    </ul>
+  </div>
+  <div class="picture"><div class="flow down">
+    <div class="node side" data-id="a" data-icon="pen">Script</div>
+    <div class="node side strong" data-id="b" data-icon="mic" data-step="2">Voice</div>
+    <div class="node side" data-id="c" data-icon="video" data-step="3">Video</div>
+    <i class="link" data-from="a" data-to="b" data-step="2"></i>
+    <i class="link" data-from="b" data-to="c" data-step="3"></i>
+  </div></div>
+</section>
+
+<section class="slide compare">
+  <h2>Two ways to store a password</h2>
+  <div class="card bad" data-step="1"><h3>As text</h3><ul class="points"><li>Anyone who reads the table can log in</li><li>One leak opens every account</li></ul></div>
+  <div class="card good" data-step="2"><h3>As a salted hash</h3><ul class="points"><li>The table holds nothing that works as a password</li><li>Equal passwords look different</li></ul></div>
+</section>
+
+<section class="slide steps">
+  <h2>From idea to lesson in four steps</h2>
+  <div class="row">
+    <div data-step="1"><h3>Write</h3><p>One goal, one script</p></div>
+    <div data-step="2"><h3>Speak</h3><p>Your voice or a cloned one</p></div>
+    <div data-step="3"><h3>Show</h3><p>Slides and recordings</p></div>
+    <div data-step="4"><h3>Check</h3><p>Watch it once as a beginner</p></div>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Code, one part at a time</h2>
+  <div class="win"><div class="bar">hello.py</div><pre class="code" data-lang="python" data-numbers data-mark="1:1-2 2:4-6 3:8 4:all">import time
+from random import choice
+
+def greet(name: str) -> str:
+    """Returns a friendly line."""
+    return f"{choice(['Hello', 'Hi'])}, {name}!"
+
+print(greet("Ada"))  # try it a few times</pre></div>
+  <aside class="notes">First the imports.</aside>
+</section>
+
+<section class="slide">
+  <h2>A terminal that types</h2>
+  <div class="win"><div class="bar">Terminal</div><div class="body">
+    <p class="cmd" data-step="1">git switch -c better-title</p>
+    <p class="out">Switched to a new branch 'better-title'</p>
+    <p class="cmd" data-step="2">git commit -am "Say what the page is for"</p>
+    <p class="out">[better-title 4be1a02] Say what the page is for</p>
+    <p class="out"> 1 file changed, 1 insertion(+), 1 deletion(-)</p>
+  </div></div>
+</section>
+
+<section class="slide">
+  <h2>What travels, what comes back, what gets lost</h2>
+  <div class="map" style="--columns:3;--gap:0px 220px">
+    <div class="zone" style="grid-area:1/1/2/3;width:100%;height:78%;display:flex;justify-content:space-between;align-items:center"><span class="name">Your network</span>
+      <div class="node" data-id="phone" data-icon="phone">Phone</div>
+      <div class="node" data-id="router" data-icon="router">Router</div></div>
+    <div class="node strong" data-id="api" data-icon="cloud" style="grid-area:1/3">API</div>
+    <i class="link" data-from="phone" data-to="router" data-shift="28" data-label="request" data-step="1" data-packet></i>
+    <i class="link" data-from="router" data-to="phone" data-shift="28" data-label="answer" data-step="3"></i>
+    <i class="link" data-from="router" data-to="api" data-shift="28" data-step="1" data-after=".7"></i>
+    <i class="link good" data-from="api" data-to="router" data-shift="28" data-step="3" data-packet="200 OK"></i>
+    <i class="packet lost" data-from="router" data-to="api" data-shift="28" data-step="2">timeout</i>
+  </div>
+</section>
+
+<section class="slide number">
+  <div class="big"><span class="count" data-to="42" data-step="1">42</span><small>ms</small></div>
+  <div><h2>One number, and what it means</h2><p class="lead" data-step="2">Shorter than a blink of an eye</p></div>
+  <p class="cite">Source: your own measurement, with date and method</p>
+</section>
+
+<section class="slide">
+  <h2>The new index answers eight times faster</h2>
+  <div class="bars">
+    <p style="--v:100" data-step="1"><b>No index</b><i></i><span>1,240 ms</span></p>
+    <p style="--v:46" data-step="2"><b>One column</b><i></i><span>570 ms</span></p>
+    <p class="now" style="--v:12" data-step="3"><b>Two columns</b><i></i><span>148 ms</span></p>
+  </div>
+  <p class="cite">Example numbers. PostgreSQL, 10 million rows, median of 20 runs</p>
+</section>
+
+<section class="slide">
+  <h2>A small table, sorted by what matters</h2>
+  <table><tr><th>Format</th><th>Opens with</th><th class="num">Size of this deck</th></tr>
+    <tr data-step="1"><td><b>HTML</b></td><td>Any browser, with animations and notes</td><td class="num">0.3 MB</td></tr>
+    <tr data-step="2"><td><b>PDF</b></td><td>Everything, also on paper</td><td class="num">0.4 MB</td></tr>
+    <tr data-step="3"><td><b>PPTX</b></td><td>PowerPoint, Keynote, Google Slides</td><td class="num">1.4 MB</td></tr></table>
+</section>
+
+<section class="slide quiz" data-answer="2">
+  <h2>What should a quiz slide test?</h2>
+  <div class="options">
+    <button class="option"><b>Memory</b>Which word stood on slide 4?</button>
+    <button class="option" data-right><b>Understanding</b>What happens if we change this?</button>
+    <button class="option"><b>Patience</b>Which of these nine is not wrong?</button>
+  </div>
+  <div><i class="timer"></i><p class="why" data-step="2">Ask for a prediction, wait, and then explain the answer.</p></div>
+</section>
+
+<section class="slide recap">
+  <h2>What to remember</h2>
+  <ul class="points">
+    <li data-icon="target" data-step="1">One goal for every lesson</li>
+    <li data-icon="eye" data-step="2">Pictures for the eye, words for the ear</li>
+    <li data-icon="play" data-step="3">Next: record the first take</li>
+  </ul>
+</section>

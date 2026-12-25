@@ -1,0 +1,51 @@
+{
+  "name": "video-course-creator",
+  "version": "1.0.0",
+  "description": "Make technical videos and online courses with an AI agent: scripts, AI voiceover with emotion for every sentence (ElevenLabs, Gemini, OpenRouter, Fish Audio, MiniMax, Cartesia, HeyGen, Inworld, Azure, local models), voice cloning, animated slides and presentations, screen demos, editing, captions, thumbnails and checks for YouTube, Udemy and your own site.",
+  "author": {
+    "name": "Muhammad Afzal",
+    "url": "https://github.com/afzalbuilds"
+  },
+  "homepage": "https://github.com/afzalbuilds/ai-voiceover-video-course-creator#readme",
+  "repository": "https://github.com/afzalbuilds/ai-voiceover-video-course-creator",
+  "license": "MIT",
+  "keywords": [
+    "ai voiceover",
+    "text to speech",
+    "voice cloning",
+    "elevenlabs",
+    "gemini tts",
+    "openrouter",
+    "video creator",
+    "course creator",
+    "youtube",
+    "udemy",
+    "presentation maker",
+    "animated slides",
+    "screen recording",
+    "captions",
+    "thumbnail",
+    "ffmpeg"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Video Course Creator",
+    "shortDescription": "AI voice, slides and video",
+    "longDescription": "Make technical videos and online courses with an AI agent: scripts, AI voiceover with emotion for every sentence (ElevenLabs, Gemini, OpenRouter, Fish Audio, MiniMax, Cartesia, HeyGen, Inworld, Azure, local models), voice cloning, animated slides and presentations, screen demos, editing, captions, thumbnails and checks for YouTube, Udemy and your own site.",
+    "developerName": "Muhammad Afzal",
+    "category": "Creativity",
+    "capabilities": [
+      "Read",
+      "Write"
+    ],
+    "defaultPrompt": [
+      "Make a five minute YouTube video about how DNS works, for beginners.",
+      "Read my script with a warm AI voice. Tell me the price first.",
+      "Clean up this screen recording: cut the pauses, hide the API key, add captions."
+    ],
+    "websiteURL": "https://github.com/afzalbuilds/ai-voiceover-video-course-creator#readme",
+    "brandColor": "#1E54C7",
+    "logo": "./assets/icon.png",
+    "composerIcon": "./assets/icon.png"
+  }
+}

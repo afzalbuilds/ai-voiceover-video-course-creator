@@ -1,0 +1,5 @@
+interface:
+  display_name: "Publish Video"
+  short_description: "Thumbnails, titles, chapters, course pages"
+  brand_color: "#1E54C7"
+  default_prompt: "Use $publish-video to write the title, description and chapters for my video."

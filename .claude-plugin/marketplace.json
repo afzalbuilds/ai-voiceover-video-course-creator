@@ -1,0 +1,25 @@
+{
+  "name": "afzalbuilds-creator",
+  "owner": {
+    "name": "Muhammad Afzal"
+  },
+  "description": "Open source tools for technical video and course creators, by Muhammad Afzal.",
+  "plugins": [
+    {
+      "name": "video-course-creator",
+      "source": "./",
+      "description": "Technical videos and online courses from an idea: scripts, AI voiceover, voice cloning, animated slides, screen demos, editing, captions, thumbnails and checks for YouTube, Udemy and your own site.",
+      "category": "productivity",
+      "tags": [
+        "voiceover",
+        "text-to-speech",
+        "voice-cloning",
+        "video",
+        "youtube",
+        "udemy",
+        "slides",
+        "captions"
+      ]
+    }
+  ]
+}

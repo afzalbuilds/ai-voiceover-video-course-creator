@@ -1,0 +1,5 @@
+interface:
+  display_name: "Edit Video"
+  short_description: "Cut, zoom, hide secrets, captions, Shorts"
+  brand_color: "#1E54C7"
+  default_prompt: "Use $edit-video to clean up my screen recording and add captions."

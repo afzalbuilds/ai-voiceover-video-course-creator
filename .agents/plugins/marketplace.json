@@ -1,0 +1,20 @@
+{
+  "name": "afzalbuilds-creator",
+  "interface": {
+    "displayName": "Muhammad Afzal"
+  },
+  "plugins": [
+    {
+      "name": "video-course-creator",
+      "source": {
+        "source": "local",
+        "path": "./"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Creativity"
+    }
+  ]
+}

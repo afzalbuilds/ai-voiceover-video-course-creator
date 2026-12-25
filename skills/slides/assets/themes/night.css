@@ -1,0 +1,13 @@
+/* Night: for lessons that spend most of their time in a dark editor or terminal, so that the eye does not have to adapt at every change. */
+@font-face{font-family:'Instrument Sans';font-weight:400 700;font-stretch:75% 100%;src:url(fonts/InstrumentSans.woff2) format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-weight:400;src:url(fonts/JetBrainsMono-400.woff2) format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-weight:700;src:url(fonts/JetBrainsMono-700.woff2) format('woff2')}
+:root{
+  --paper:#11161F;--card:#1A2230;--ink:#EEF2F7;--muted:#A3B0C4;--line:#2D384B;--line-strong:#5A6A84;
+  --accent:#62D2A2;--accent-soft:#1D3B36;--accent-ink:#A5EBCB;--on-accent:#0B1A14;
+  --mark:#FFC857;--mark-soft:#5A4517;--good:#62D2A2;--good-soft:#1B3A31;--bad:#FF8A7A;--bad-soft:#46242A;
+  --win:#090D14;--win-bar:#151C28;--win-ink:#EEF2F7;--win-soft:#B7C3D6;--win-muted:#8593AA;--win-prompt:#62D2A2;--win-add:#123329;--win-del:#3D1C25;--win-edge:2px solid #2D384B;
+  --code-key:#8FC1FF;--code-text:#9BE3B4;--code-number:#FFC27A;--code-name:#FFE08A;--code-bad:#FF9C92;
+  --head-font:'Instrument Sans',var(--script,system-ui),sans-serif;--body-font:'Instrument Sans',var(--script,system-ui),sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+  --head-weight:600;--head-tight:-.02em;--radius:14px;--shadow:none;--edge:2px solid var(--line);
+}

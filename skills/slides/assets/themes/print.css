@@ -1,0 +1,14 @@
+/* Print: white, black and one red, square corners, no shadows. Quiet and strict. For talks, reports and handouts. */
+@font-face{font-family:'Inter';font-weight:400;src:url(fonts/Inter-400.woff2) format('woff2')}
+@font-face{font-family:'Inter';font-weight:700;src:url(fonts/Inter-700.woff2) format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-weight:400;src:url(fonts/JetBrainsMono-400.woff2) format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-weight:700;src:url(fonts/JetBrainsMono-700.woff2) format('woff2')}
+:root{
+  --paper:#FFFFFF;--card:#FFFFFF;--ink:#111111;--muted:#5A5A5A;--line:#D6D6D6;--line-strong:#8C8C8C;
+  --accent:#C81E1E;--accent-soft:#F3F3F3;--accent-ink:#111111;--on-accent:#FFFFFF;
+  --mark:#C81E1E;--mark-soft:#FFE27A;--good:#1B6E3C;--good-soft:#E6F3EA;--bad:#C81E1E;--bad-soft:#FBE9E9;
+  --win:#F5F5F5;--win-bar:#E9E9E9;--win-ink:#111111;--win-soft:#3C3C3C;--win-muted:#666666;--win-prompt:#C81E1E;--win-add:#DDF1E2;--win-del:#FBE0E0;--win-edge:0;--thumb-dark:#111111;--thumb-light:#FFFFFF;
+  --code-key:#0B4FA8;--code-text:#14663A;--code-number:#9A4A00;--code-name:#6A2C91;--code-bad:#C81E1E;
+  --head-font:'Inter',var(--script,system-ui),sans-serif;--body-font:'Inter',var(--script,system-ui),sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+  --head-weight:700;--head-tight:-.035em;--radius:0px;--shadow:none;--edge:3px solid var(--ink);
+}

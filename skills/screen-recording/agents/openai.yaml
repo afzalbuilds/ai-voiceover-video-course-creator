@@ -1,0 +1,5 @@
+interface:
+  display_name: "Screen Demos"
+  short_description: "Browser demos and real command output"
+  brand_color: "#1E54C7"
+  default_prompt: "Use $screen-recording to record a demo of my web app."

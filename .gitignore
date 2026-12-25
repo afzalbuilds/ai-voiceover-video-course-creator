@@ -1,0 +1,13 @@
+# made by the programs, or private
+build/
+takes/
+upload/
+private.txt
+.env
+.env.*
+*.key
+*.pem
+
+__pycache__/
+*.pyc
+.DS_Store

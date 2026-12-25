@@ -1,0 +1,13 @@
+/* Daylight: cool white paper, blue ink accents, amber marker. For most lessons, and for slides that will be printed. */
+@font-face{font-family:'Instrument Sans';font-weight:400 700;font-stretch:75% 100%;src:url(fonts/InstrumentSans.woff2) format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-weight:400;src:url(fonts/JetBrainsMono-400.woff2) format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-weight:700;src:url(fonts/JetBrainsMono-700.woff2) format('woff2')}
+:root{
+  --paper:#F6F8FB;--card:#FFFFFF;--ink:#121A2C;--muted:#525D78;--line:#D8DEEA;--line-strong:#A9B4CA;
+  --accent:#1D54C8;--accent-soft:#DFE9FC;--accent-ink:#173F96;--on-accent:#FFFFFF;
+  --mark:#F2B632;--mark-soft:#FCE9B8;--good:#1B7748;--good-soft:#DCF0E5;--bad:#B3261E;--bad-soft:#FBE3E0;
+  --win:#101829;--win-bar:#1B2539;--win-ink:#EDF1F8;--win-soft:#B9C5DA;--win-muted:#8E9CB6;--win-prompt:#7FB2FF;--win-add:#173D31;--win-del:#4A2230;
+  --code-key:#8DB8FF;--code-text:#9ADBAA;--code-number:#FFC27A;--code-name:#F5D78E;--code-bad:#FF9C92;
+  --head-font:'Instrument Sans',var(--script,system-ui),sans-serif;--body-font:'Instrument Sans',var(--script,system-ui),sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+  --head-weight:700;--head-tight:-.025em;--radius:16px;--shadow:0 14px 36px rgba(18,26,44,.10);--edge:0 solid transparent;
+}

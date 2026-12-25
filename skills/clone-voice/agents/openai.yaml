@@ -1,0 +1,5 @@
+interface:
+  display_name: "Clone Your Voice"
+  short_description: "Your own voice from a short recording"
+  brand_color: "#1E54C7"
+  default_prompt: "Use $clone-voice to clone my voice for a course."

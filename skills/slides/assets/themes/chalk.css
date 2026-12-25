@@ -1,0 +1,14 @@
+/* Chalk: a green school board with chalk white and chalk yellow. For explaining ideas, less for long code. */
+@font-face{font-family:'Platypi';font-weight:300 800;src:url(fonts/Platypi.woff2) format('woff2')}
+@font-face{font-family:'Instrument Sans';font-weight:400 700;font-stretch:75% 100%;src:url(fonts/InstrumentSans.woff2) format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-weight:400;src:url(fonts/JetBrainsMono-400.woff2) format('woff2')}
+@font-face{font-family:'JetBrains Mono';font-weight:700;src:url(fonts/JetBrainsMono-700.woff2) format('woff2')}
+:root{
+  --paper:#1C3B33;--card:#24493F;--ink:#F6F3E8;--muted:#C3D3C9;--line:#3A6256;--line-strong:#7FA294;
+  --accent:#F6D860;--accent-soft:#3A5A45;--accent-ink:#FBE89A;--on-accent:#22281A;
+  --mark:#F6D860;--mark-soft:#5F6431;--good:#A8E6A3;--good-soft:#2F5E46;--bad:#FFAE9C;--bad-soft:#5B3B37;
+  --win:#10241F;--win-bar:#18322B;--win-ink:#F6F3E8;--win-soft:#C9D6CC;--win-muted:#93AC9F;--win-prompt:#F6D860;--win-add:#1E4A35;--win-del:#51302E;
+  --code-key:#9CD3F0;--code-text:#B5E8A8;--code-number:#FFC98A;--code-name:#F6D860;--code-bad:#FFAE9C;
+  --head-font:'Platypi',var(--script,system-ui),Georgia,serif;--body-font:'Instrument Sans',var(--script,system-ui),sans-serif;--mono:'JetBrains Mono',ui-monospace,Menlo,Consolas,monospace;
+  --head-weight:600;--head-tight:-.015em;--radius:10px;--shadow:none;--edge:2px solid var(--line);
+}

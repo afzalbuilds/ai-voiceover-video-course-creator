@@ -1,0 +1,5 @@
+interface:
+  display_name: "AI Voiceover"
+  short_description: "Narration with emotion, checked word by word"
+  brand_color: "#1E54C7"
+  default_prompt: "Use $voiceover to read my script with a warm voice, and tell me the price first."

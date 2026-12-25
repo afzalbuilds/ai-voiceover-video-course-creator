@@ -1,0 +1,70 @@
+<!-- Slides for "How DNS finds a website": one section per scene of script.md, in the same order. -->
+
+<section class="slide title">
+  <div class="text">
+    <h1>How DNS finds a website</h1>
+    <p class="lead" data-step="2" data-word="few">From a name to a number, in a few milliseconds</p>
+  </div>
+  <div class="picture">
+    <div class="win" style="width:760px"><div class="bar">New tab</div><div class="body" style="--prompt:''">
+      <p class="cmd" data-step="1" data-word="name">example.com</p>
+    </div></div>
+  </div>
+</section>
+
+<section class="slide split">
+  <div class="text">
+    <h2>Names for people, numbers for computers</h2>
+    <p data-step="2" data-word="number">The network only knows addresses.</p>
+    <p data-step="3" data-word="DNS"><b>DNS</b> translates one into the other.</p>
+  </div>
+  <div class="picture"><div class="flow" style="--gap:260px">
+    <div class="node" data-id="name" data-icon="user" data-step="1">example.com<small>easy to remember</small></div>
+    <div class="node" data-id="number" data-icon="server" data-step="2">104.20.23.154<small>IP address</small></div>
+    <i class="link accent" data-from="name" data-to="number" data-step="3" data-label="DNS"></i>
+  </div></div>
+</section>
+
+<section class="slide">
+  <h2>Four questions, one answer</h2>
+  <div class="map" style="--columns:3;--gap:40px 190px">
+    <div class="node" data-id="you" data-icon="laptop" style="grid-area:1/1/4/2" data-step="1">Your browser</div>
+    <div class="node strong" data-id="resolver" data-icon="search" style="grid-area:1/2/4/3" data-step="1" data-after=".5">Resolver<small>your provider</small></div>
+    <div class="node side" data-id="root" data-icon="globe" style="grid-area:1/3" data-step="2">Root servers</div>
+    <div class="node side" data-id="com" data-icon="book" style="grid-area:2/3" data-step="3">.com servers</div>
+    <div class="node side" data-id="auth" data-icon="server" style="grid-area:3/3" data-step="4">example.com</div>
+    <i class="link" data-from="you" data-to="resolver" data-shift="26" data-step="1" data-after="1.2" data-label="Where is it?"></i>
+    <i class="link" data-from="resolver" data-to="root" data-step="2" data-after=".6" data-packet=".com?"></i>
+    <i class="link" data-from="resolver" data-to="com" data-step="3" data-after=".6" data-packet="example.com?"></i>
+    <i class="link accent" data-from="resolver" data-to="auth" data-step="4" data-after=".6"></i>
+    <i class="packet" data-from="auth" data-to="resolver" data-step="4" data-word="number">104.20.23.154</i>
+    <i class="link accent" data-from="resolver" data-to="you" data-shift="26" data-step="4" data-word="hands" data-label="104.20.23.154"></i>
+  </div>
+</section>
+
+<section class="slide">
+  <h2>Try it yourself</h2>
+  <div class="win"><div class="bar">Terminal</div><div class="body">
+    <p class="cmd" data-step="1" data-word="dig">dig +short example.com</p>
+    <p class="out" data-file="run/dig.txt" data-step="2"></p>
+  </div></div>
+</section>
+
+<section class="slide quiz" data-answer="2">
+  <h2>The second visit needs no lookup at all. Why?</h2>
+  <div class="options">
+    <button class="option" data-icon="fast"><b>Faster servers</b>The root servers answer sooner the second time</button>
+    <button class="option" data-right data-icon="inbox"><b>The cache</b>The resolver still remembers the answer</button>
+    <button class="option" data-icon="pin"><b>A fixed number</b>Your browser stores it for ever</button>
+  </div>
+  <div><i class="timer" data-step="2"></i><p class="why" data-step="2" data-word="every">Every answer has a time limit, the <b>TTL</b>. After that, the resolver asks again.</p></div>
+</section>
+
+<section class="slide recap">
+  <h2>What to remember</h2>
+  <ul class="points">
+    <li data-icon="user" data-step="1">Names are for people, numbers are for computers</li>
+    <li data-icon="book" data-step="1" data-word="DNS">DNS is the phone book between them</li>
+    <li data-icon="hourglass" data-step="2" data-word="long">Next: change an entry, and wait for the world to notice</li>
+  </ul>
+</section>
