@@ -125,6 +125,13 @@ class Privacy(unittest.TestCase):
         for name in ('broken.mp4', 'broken.png'): (d / name).write_text('no picture', encoding='utf-8'); r = run('scan', d / name); self.assertNotEqual(r.returncode, 0); self.assertNotIn('nothing found', r.stdout); self.assertNotIn('Traceback', r.stderr)
         self.assertIn('not searched: 2 file(s)', run('scan', d).stdout)
 
+    def test_quiet_sound_is_not_text(self):
+        """Its small numbers have a zero in every second byte, as letters in UTF-16."""
+        with tempfile.TemporaryDirectory() as d:
+            for top in (3, 40, 200, 900):
+                f = Path(d) / 'a.wav'; wav.write(f, array('h', [int(top * (1 + math.sin(i / 9)) / 2) for i in range(9000)]), 48000); self.assertIsNone(privacy.text_of(f.read_bytes()), top)
+        for code in ('utf-8', 'utf-16', 'utf-16-le', 'utf-16-be'): self.assertEqual(privacy.text_of('Grüße, call me:\r\n\t0171 2345678 天'.encode(code)), 'Grüße, call me:\r\n\t0171 2345678 天')
+
     def test_tesseract_is_found_where_windows_puts_it(self):
         with tempfile.TemporaryDirectory() as d:
             f = Path(d) / 'Tesseract-OCR' / 'tesseract.exe'; f.parent.mkdir(); f.write_text('', encoding='utf-8')
@@ -228,6 +235,12 @@ class Rendering(unittest.TestCase):
         for movie, t, places in ((d / 'footage' / 'page.mp4', .5, ((900, 200), (900, 900))), (d / 'build' / 'lesson.mp4', 1.2, ((640, 260), (640, 520)))):
             for (x, y), want in zip(places, ((0xf7, 0xf7, 0xf4), (0x17, 0x46, 0xa2))):
                 got = subprocess.run([FF, '-v', 'error', '-ss', str(t), '-i', str(movie), '-frames:v', '1', '-vf', f'crop=8:8:{x}:{y},{exact}', '-f', 'rawvideo', '-'], capture_output=True, check=True).stdout[:3]; self.assertLess(max(abs(a - b) for a, b in zip(got, want)), 5, (movie.name, tuple(got), want))
+
+    def test_the_overview_shows_the_real_colours(self):
+        """Agents and people judge a video by this picture. With new versions of ffmpeg, a red became darker in it."""
+        import sheet
+        d = Path(tempfile.mkdtemp()); ff('-f', 'lavfi', '-i', 'color=c=0xE02020:s=1280x720:r=10:d=1', '-vf', 'scale=out_color_matrix=bt709:out_range=tv,format=yuv420p', '-colorspace', 'bt709', '-color_range', 'tv', d / 'red.mp4'); (d / 'a.jpg').write_bytes(sheet.moments(d / 'red.mp4', 0, 1, 1)[0][1])
+        got = subprocess.run([FF, '-v', 'error', '-i', str(d / 'a.jpg'), '-vf', 'crop=8:8:200:200,scale=in_color_matrix=bt601:in_range=full:flags=accurate_rnd+full_chroma_int+full_chroma_inp,format=rgb24', '-f', 'rawvideo', '-'], capture_output=True, check=True).stdout[:3]; self.assertLess(max(abs(x - y) for x, y in zip(got, (0xe0, 0x20, 0x20))), 6, tuple(got))
 
     def test_a_short_has_its_shape_and_its_part_of_the_voice(self):
         d = lesson(SLIDES.replace('screen"', '"').replace('<div class="shot" data-clip="demo"></div>', '<p>Text</p>'), SCRIPT); r = run('short', d, '--scenes', '1,3', '--draft'); self.assertEqual(r.returncode, 0, r.stdout + r.stderr); info = footage.probe(d / 'build' / 'short-1+3.mp4'); s = Lesson(d).scenes

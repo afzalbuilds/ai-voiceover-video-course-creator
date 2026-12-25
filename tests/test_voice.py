@@ -459,10 +459,13 @@ class WholeRun(unittest.TestCase):
         got = []
 
         class Model:
-            def __init__(self, *a, **k): pass
+            def __init__(self, *a, local_files_only=False, **k):
+                if local_files_only: raise OSError('not in the cache')
             def transcribe(self, sound, **k): got.append(sound); return [types.SimpleNamespace(text=' Hello there.', words=[types.SimpleNamespace(word=' Hello', start=.1, end=.4), types.SimpleNamespace(word=' there.', start=.5, end=.9)])], None
         with tempfile.TemporaryDirectory() as d, mock.patch.dict(sys.modules, {'faster_whisper': types.SimpleNamespace(WhisperModel=Model), 'numpy': types.SimpleNamespace(frombuffer=lambda a, dtype: Row(a), int16='h', float32='f')}), mock.patch.object(listen, 'engine', lambda: 'faster-whisper'):
-            f = Path(d) / 'a.wav'; wav.write(f, tone(1), 24000); r = listen.hear([f])[0]
+            f = Path(d) / 'a.wav'; wav.write(f, tone(1), 24000); out = io.StringIO()
+            with redirect_stdout(out): r = listen.hear([f])[0]
+        self.assertIn('happens only once', out.getvalue())
         self.assertEqual((r['text'], [w[0] for w in r['words']]), ('Hello there.', ['Hello', 'there.'])); self.assertEqual(len(got[0]), 16000); self.assertLessEqual(max(got[0]), 1); self.assertGreater(max(got[0]), .01)
 
     def test_a_translation_fits_the_finished_video(self):

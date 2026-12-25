@@ -2,6 +2,8 @@
 
 # AI Voiceover, Voice Cloning and Video Course Creator
 
+[![Tests on Linux, Windows and macOS](https://github.com/afzalbuilds/ai-voiceover-video-course-creator/actions/workflows/test.yml/badge.svg)](https://github.com/afzalbuilds/ai-voiceover-video-course-creator/actions/workflows/test.yml)
+
 Open source skills for **Claude Code, Codex, Gemini CLI, Copilot, Cursor and other AI agents**. They turn an idea, an article or a code repository into a finished technical video: script, **AI voiceover** or your own **cloned voice**, animated slides, screen demos, captions, thumbnail and upload texts. Made for **YouTube** channels, **Udemy** courses and courses on your own site.
 
 ![A lesson about DNS: a diagram grows while the voice explains it, a terminal types a command, a quiz shows the answer](assets/demo.gif)
@@ -69,7 +71,7 @@ Prices and limits, read on 25 December 2026:
 | Cartesia Sonic 3.6 | $0.43 | one word for each request | 10 to 60 seconds | stand-in |
 | Azure HD | $0.19 | fixed style words | only after an application | stand-in |
 | Local models, for example Kokoro | free | depends on the model | 3 to 30 seconds | live\*, local server with a stand-in |
-| The voice of your computer | free | none | no | live on macOS |
+| The voice of your computer | free | none | no | live on macOS, Windows and Linux |
 
 \* Through [OpenRouter](skills/voiceover/references/openrouter.md), the eleventh service: one key for many models. "Stand-in" is a small test server that behaves as the official documentation says. If one of these services answers differently in reality, please [tell me](https://github.com/afzalbuilds/ai-voiceover-video-course-creator/issues).
 
@@ -193,13 +195,14 @@ Yes. `voice.py use` cuts a raw recording to the script. PowerPoint slides go int
 
 ## What was tested
 
-In December 2026, on one Mac with an M1 Pro:
+In December 2026, on a Mac with an M1 Pro and on the test machines of GitHub:
 
 - **Voices, live.** Gemini directly: speech, a cloned voice, a batch. Through OpenRouter, one line each with nine models: Gemini 3.8 Flash TTS, ElevenLabs v4, HeyGen Voice 1 Turbo, Fish S3 Pro, MiniMax 2.8 Turbo, Inworld TTS 2, Qwen Audio 3.1 TTS Plus, Voxtral Mini TTS and Kokoro. The speech recognizer understood every line correctly.
 - **Voices, with a stand-in.** The direct connections to ElevenLabs, Fish Audio, MiniMax, Cartesia, HeyGen, Inworld and Azure, and the command that makes a clone. Nobody has tried these with a real account yet.
 - **Whole lessons.** The DNS lesson above, with a cloned voice, from the script to the checked video. Smaller samples in German, Hebrew, Thai, Chinese and Arabic.
 - **A new user.** A fresh AI agent got only this plugin and one sentence. It made a finished video about `git stash` in under four minutes. What it stumbled over is repaired.
-- **Automatic tests.** There are 144. They pass on macOS with Python 3.9 and 3.12.
+- **The first steps above.** On new machines with Ubuntu and Windows, and in a new copy on the Mac: from the free voice to the captions, the privacy search, the PDF, the PowerPoint file and the thumbnails.
+- **Automatic tests.** There are 151. They run after every change on Ubuntu, Debian, Windows and macOS, with Python 3.9 to 3.15 and ffmpeg 5.1 to 9.1.
 
 Not tried yet: a SCORM package inside a real Moodle, and the installation in the other apps.
 

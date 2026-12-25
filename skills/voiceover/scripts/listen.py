@@ -112,7 +112,9 @@ def _read_cpp(data):
 def _faster(files, language, tmp, hint=''):
     import numpy                                                              # comes with faster-whisper
     from faster_whisper import WhisperModel
-    model = WhisperModel(os.environ.get('WHISPER_MODEL', 'small'), device='auto', compute_type='auto'); out = []
+    name = os.environ.get('WHISPER_MODEL', 'small'); load = lambda here: WhisperModel(name, device='auto', compute_type='auto', local_files_only=here); out = []
+    try: model = load(True)                                                   # asks no server when the model is on this computer
+    except Exception: print(f'  faster-whisper loads its model "{name}" now. This happens only once, and can take some minutes', flush=True); model = load(False)
     for i, f in enumerate(files):                                             # it gets the sound and not the file: its own reader fails with new versions of the package "av"
         _small(f, tmp / f'{i}.wav'); a = numpy.frombuffer(wav.read(tmp / f'{i}.wav')[0], dtype=numpy.int16).astype(numpy.float32) / 32768
         parts, _ = model.transcribe(a, language=language, word_timestamps=True, initial_prompt=hint or None); parts = list(parts)

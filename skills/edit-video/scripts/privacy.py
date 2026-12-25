@@ -167,7 +167,7 @@ def text_of(raw: bytes):
     if raw[:2] in (b'\xff\xfe', b'\xfe\xff'): return raw.decode('utf-16', 'replace')
     if b'\0' in head:                                               # UTF-16 without a mark has a zero beside every Latin letter
         for code, zeros in (('utf-16-le', head[1::2]), ('utf-16-be', head[::2])):
-            if zeros.count(0) > .4 * len(head) / 2 and head.count(0) < .6 * len(head): return raw.decode(code, 'replace')
+            if zeros.count(0) > .4 * len(head) / 2 and head.count(0) < .6 * len(head) and not re.search(r'[\0-\x06\x0e-\x1a\x1c-\x1f]', head.decode(code, 'replace')): return raw.decode(code, 'replace')      # quiet sound looks similar, but it has signs that no text has
         return None
     return raw.decode('utf-8-sig', 'replace')
 

@@ -16,7 +16,7 @@ class Service(Provider):
     name = 'system'
     default_model = 'system'
     at_once = 4
-    tested = 'live on macOS'
+    tested = 'live'
     signup = 'nothing to sign up for'
 
     def speak(self, passages, voice, model, before='', after=''):
