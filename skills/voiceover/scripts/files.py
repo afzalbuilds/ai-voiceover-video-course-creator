@@ -15,9 +15,9 @@ def read(path, strict=True) -> str:
     return text.replace('\r\n', '\n').replace('\r', '\n')
 
 
-def listed(path) -> str:
-    """One line for a list of files that ffmpeg reads."""
-    return "file '" + Path(path).resolve().as_posix().replace("'", "'\\''") + "'\n"
+def listed(path, **options) -> str:
+    """One file for a list that ffmpeg reads, with options for this file. A picture needs pattern_type='none', otherwise a % in the name of its folder stands for a number."""
+    return "file '" + Path(path).resolve().as_posix().replace("'", "'\\''") + "'\n" + ''.join(f'option {k} {v}\n' for k, v in options.items())
 
 
 def put(new: Path, place: Path):

@@ -140,7 +140,7 @@ def pictures(lesson, folder: Path, kind='png', scale=1.0, steps=False) -> list:
 
 def sheet(files: list, out: Path, tall=False, columns=0):
     """All pictures on one sheet."""
-    n = len(files); columns = columns or (5 if tall else 3 if n < 13 else 4); w = 300 if tall else 620; listing = out.with_name('.' + out.name + '.txt'); listing.write_text(''.join(f'{texts.listed(f)}duration 1\n' for f in files), encoding='utf-8')
+    n = len(files); columns = columns or (5 if tall else 3 if n < 13 else 4); w = 300 if tall else 620; listing = out.with_name('.' + out.name + '.txt'); listing.write_text(''.join(texts.listed(f, pattern_type='none') + 'duration 1\n' for f in files), encoding='utf-8')
     subprocess.run([wav.ffmpeg(), '-v', 'error', '-y', '-f', 'concat', '-safe', '0', '-i', str(listing), '-vf', f'scale={w}:-2,tile={columns}x{-(-n // columns)}:padding=14:margin=14:color=0x808080', '-frames:v', '1', '-update', '1', str(out)], check=True); listing.unlink()
 
 

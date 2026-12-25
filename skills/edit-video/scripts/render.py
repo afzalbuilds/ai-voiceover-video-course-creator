@@ -109,7 +109,7 @@ def _render(lesson, out, folder, page_file, tmp, height=1080, fps=30, burn=False
             if not f.is_file(): todo.append((i, k / fps, f))
     if todo: shoot(page_file, todo, (w, h), scale, progress)
     if live: print('\r' + ' ' * 40 + '\r', end='', file=sys.stderr)
-    listing = folder / 'pictures.txt'; listing.write_text('ffconcat version 1.0\n' + ''.join(f'{files.listed(f)}option framerate {fps}\nduration {k / fps:.6f}\n' for f, k in rows) + f'{files.listed(rows[-1][0])}option framerate {fps}\n', encoding='utf-8')
+    listing = folder / 'pictures.txt'; line = lambda f: files.listed(f, pattern_type='none', framerate=fps); listing.write_text('ffconcat version 1.0\n' + ''.join(f'{line(f)}duration {k / fps:.6f}\n' for f, k in rows) + line(rows[-1][0]), encoding='utf-8')
     voice = sound(lesson, folder)
     if music:
         import sound as mixer

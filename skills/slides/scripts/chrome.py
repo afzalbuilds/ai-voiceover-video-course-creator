@@ -106,6 +106,7 @@ class Page:
         flags = ['--headless=new', '--remote-debugging-port=0', f'--user-data-dir={self.folder}', '--no-first-run', '--no-default-browser-check', '--hide-scrollbars', '--force-color-profile=srgb', '--mute-audio', '--disable-extensions',
                  '--disable-background-timer-throttling', '--disable-renderer-backgrounding', '--allow-file-access-from-files', '--autoplay-policy=no-user-gesture-required', f'--window-size={width},{height}']
         if hasattr(os, 'geteuid') and os.geteuid() == 0: flags.append('--no-sandbox')              # in a container there is no other way
+        if sys.platform == 'linux' and os.path.isdir('/dev/shm') and shutil.disk_usage('/dev/shm').total < 1 << 30: flags.append('--disable-dev-shm-usage')      # and Docker gives it 64 MB there, too little for large pictures
         flags += [*self.more, *shlex.split(os.environ.get('CHROME_FLAGS', ''))]; said = Path(self.folder) / 'said.txt'
         with said.open('wb') as f: self.process = subprocess.Popen([program, *flags, 'about:blank'], stdout=subprocess.DEVNULL, stderr=f)
         OPEN.add(self)

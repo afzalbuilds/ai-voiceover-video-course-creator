@@ -109,7 +109,7 @@ python3 skills/make-lesson/scripts/course.py doctor
 
 On Windows, write `python` in place of `python3`.
 
-**Keys:** you need a key only for the voice service that you choose. Put it into the environment (`ELEVENLABS_API_KEY`, `GEMINI_API_KEY` and so on) or into the password store of your computer. `python3 skills/voiceover/scripts/voice.py doctor --provider gemini` prints the command. Never paste a key into a chat.
+**Keys:** you need a key only for the voice service that you choose. Put it into the environment (`ELEVENLABS_API_KEY`, `GEMINI_API_KEY` and so on) or into the password store of your computer. `python3 skills/voiceover/scripts/voice.py doctor --provider gemini` prints the command. Never paste a key into a chat. How the programs treat your keys is in [SECURITY.md](SECURITY.md).
 
 ## Try it without an agent
 

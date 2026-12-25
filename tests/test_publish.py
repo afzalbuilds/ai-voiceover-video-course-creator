@@ -82,7 +82,7 @@ class Files(unittest.TestCase):
             d = folder(); f = movie(d, seconds=5, size='1280x720', sound=sound); r = run('stream', f); self.assertEqual(r.returncode, 0, r.stdout + r.stderr); master = (d / 'stream' / 'master.m3u8').read_text(encoding='utf-8'); self.assertEqual(re.findall(r'RESOLUTION=\d+x(\d+)', master), ['720', '480', '360']); self.assertEqual('TYPE=AUDIO' in master, sound); self.assertIn('TYPE=SUBTITLES', master)
             for line in master.splitlines():
                 if line and not line.startswith('#'): self.assertTrue((d / 'stream' / line).is_file(), line)
-            kinds = subprocess.run([shutil.which('ffprobe'), '-v', 'error', '-show_entries', 'stream=codec_type', '-of', 'csv=p=0', str(d / 'stream' / 'master.m3u8')], capture_output=True, encoding='utf-8', errors='replace').stdout.split(); self.assertEqual(kinds.count('video'), 3); self.assertEqual(kinds.count('audio') > 0, sound)
+            kinds = [s['codec_type'] for s in json.loads(subprocess.run([shutil.which('ffprobe'), '-v', 'error', '-show_streams', '-of', 'json', str(d / 'stream' / 'master.m3u8')], capture_output=True, encoding='utf-8', errors='replace').stdout)['streams']]; self.assertEqual(kinds.count('video'), 3); self.assertEqual(kinds.count('audio') > 0, sound)
         other = folder(keep__txt='mine'); r = run('stream', f, '-o', other); self.assertNotEqual(r.returncode, 0); self.assertTrue((other / 'keep.txt').is_file())
 
     def test_nothing_of_somebody_else_is_replaced(self):

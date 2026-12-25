@@ -50,20 +50,24 @@ def bed(voice: Path, music: Path, out: Path, seconds: float, under=20.0) -> Path
 
 def cut(src: Path, dst: Path, parts: list, fps: int, info: dict):
     """Keeps only these parts [(first picture, picture after the last)] in picture and sound. They may be out of order, for example when a sentence was recorded again at the very end."""
-    runs, end, n = [], info['duration'], 48000 // fps
-    for p in parts:
-        if runs and p[0] >= runs[-1][-1][1]: runs[-1].append(p)
-        else: runs.append([p])
     with tempfile.TemporaryDirectory() as tmp:
-        tmp = Path(tmp)
+        tmp = Path(tmp); whole, kept = tmp / 'whole.raw', tmp / 'kept.raw'; sides = min(2, int(info['audio'].get('channels', 2))); step = 48000 // fps * sides * 2
+        run('-i', src, '-map', '0:a:0', '-af', 'aresample=48000:async=1:first_pts=0', '-ac', sides, '-f', 's16le', whole)
+        with whole.open('rb') as r, kept.open('wb') as w:           # by hand and not with the filter aselect, because in ffmpeg 8.0 that one lets everything through
+            for a, b in parts:
+                r.seek(a * step); left = (b - a) * step
+                while left > 0: piece = r.read(min(left, 1 << 22)) or bytes(min(left, 1 << 22)); w.write(piece); left -= len(piece)          # after the end of the sound there is silence
+        sound = ('-f', 's16le', '-ar', '48000', '-ac', sides, '-i', kept)
+        if not info['video']: return run(*sound, dst)
+        runs = []
+        for p in parts:
+            if runs and p[0] >= runs[-1][-1][1]: runs[-1].append(p)
+            else: runs.append([p])
         for i, run_parts in enumerate(runs):
-            pick = '+'.join(f'between(n\\,{a}\\,{b - 1})' for a, b in run_parts); f = tmp / 'filter.txt'
-            f.write_text((f"[0:v]fps={fps},tpad=stop_mode=clone:stop_duration={end:.0f},select='{pick}',setpts=N/{fps}/TB,{footage.PLAIN}[v];" if info['video'] else '') + f"[0:a:0]aresample=48000:async=1:first_pts=0,apad=whole_dur={end + 1:.0f},asetnsamples=n={n}:p=1,aselect='{pick}',asetpts=N/SR/TB[a]", encoding='utf-8')
-            run('-i', src, *wav.filters_from(f), *(['-map', '[v]', '-c:v', 'libx264', '-crf', '17', '-preset', 'medium', '-frames:v', sum(b - a for a, b in run_parts), tmp / f'{i}.mp4'] if info['video'] else []), '-map', '[a]', tmp / f'{i}.wav')
-        for kind in ('mp4', 'wav'): (tmp / f'{kind}.txt').write_text(''.join(f"file '{i}.{kind}'\n" for i in range(len(runs))), encoding='utf-8')
-        sound = ('-f', 'concat', '-safe', '0', '-i', tmp / 'wav.txt')
-        if info['video']: run('-f', 'concat', '-safe', '0', '-i', tmp / 'mp4.txt', *sound, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '320k', '-movflags', '+faststart', dst)
-        else: run(*sound, dst)
+            pick = '+'.join(f'between(n\\,{a}\\,{b - 1})' for a, b in run_parts); f = tmp / 'filter.txt'; f.write_text(f"[0:v]fps={fps},tpad=stop_mode=clone:stop_duration={info['duration']:.0f},select='{pick}',setpts=N/{fps}/TB,{footage.PLAIN}[v]", encoding='utf-8')
+            run('-i', src, *wav.filters_from(f), '-map', '[v]', '-c:v', 'libx264', '-crf', '17', '-preset', 'medium', '-frames:v', sum(b - a for a, b in run_parts), tmp / f'{i}.mp4')
+        listing = tmp / 'list.txt'; listing.write_text(''.join(f"file '{i}.mp4'\n" for i in range(len(runs))), encoding='utf-8')
+        run('-f', 'concat', '-safe', '0', '-i', listing, *sound, '-map', '0:v', '-map', '1:a', '-c:v', 'copy', '-c:a', 'aac', '-b:a', '320k', '-movflags', '+faststart', dst)
 
 
 def pictures(info) -> int: return min((30, 25, 24, 50, 60), key=lambda f: abs(f - footage.rate(info['video']['avg_frame_rate']))) if info['video'] else 30
