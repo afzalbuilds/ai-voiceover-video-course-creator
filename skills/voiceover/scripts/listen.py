@@ -68,7 +68,8 @@ def hear(files: list, language: str = 'en', names=None) -> list:
     if not files: return []
     code = (language or 'en').split('-')[0].lower(); hint = '' if names is None else ' '.join(x for x in (TIDY.get(code, ''), ', '.join(names)[:600] + '.' if names else '') if x)
     with tempfile.TemporaryDirectory(prefix='listen-') as tmp:
-        return {'whisper.cpp': _cpp, 'faster-whisper': _faster, 'openai-whisper': _openai}[which](files, code, Path(tmp), hint)
+        try: return {'whisper.cpp': _cpp, 'faster-whisper': _faster, 'openai-whisper': _openai}[which](files, code, Path(tmp), hint)
+        except Exception as e: raise SystemExit(f'The speech recognizer {which} does not work here: {type(e).__name__}: {e}') from None      # it is a program of others, and changes without us
 
 
 def _small(f, to, *more):
@@ -109,10 +110,12 @@ def _read_cpp(data):
 
 
 def _faster(files, language, tmp, hint=''):
+    import numpy                                                              # comes with faster-whisper
     from faster_whisper import WhisperModel
     model = WhisperModel(os.environ.get('WHISPER_MODEL', 'small'), device='auto', compute_type='auto'); out = []
-    for f in files:
-        parts, _ = model.transcribe(str(f), language=language, word_timestamps=True, initial_prompt=hint or None); parts = list(parts)
+    for i, f in enumerate(files):                                             # it gets the sound and not the file: its own reader fails with new versions of the package "av"
+        _small(f, tmp / f'{i}.wav'); a = numpy.frombuffer(wav.read(tmp / f'{i}.wav')[0], dtype=numpy.int16).astype(numpy.float32) / 32768
+        parts, _ = model.transcribe(a, language=language, word_timestamps=True, initial_prompt=hint or None); parts = list(parts)
         out.append({'text': ' '.join(p.text.strip() for p in parts), 'words': [(w.word.strip(), w.start, w.end) for p in parts for w in p.words or []]})
     return out
 

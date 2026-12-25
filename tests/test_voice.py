@@ -13,6 +13,7 @@ import re
 import sys
 import tempfile
 import threading
+import types
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
@@ -430,6 +431,39 @@ class WholeRun(unittest.TestCase):
             with self.assertRaises(SystemExit): run('speak', f, '--style', 'sad', '--max-dollars', '0.001')
             run('review', f); self.assertIn('takes/', (Path(d) / 'build' / 'takes.html').read_text(encoding='utf-8'))
 
+    def test_a_broken_recognizer_stops_nothing(self):
+        """It is a program of others. The narration is finished without it, and the words are checked when it works again."""
+        class Beep(providers.Provider):
+            name, default_model, default_voice, asked = 'beep', 'm', 'v', []
+            def dialect(self, model): return dialects.Gemini()
+            def speak(self, p, voice, model, before='', after=''): self.asked.append(1); return providers.Take(tone(len(self.text(p, model)) / 15), 24000, None, .01)
+            def price(self, model, letters, seconds): return .01
+
+        def broken(*a): raise TypeError("open() got an unexpected keyword argument 'x'")
+        said = {'One two three four five.': 'One two three four five.', 'Six seven eight nine.': 'Six seven eight nine.'}
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(providers, 'get', lambda name, settings=None: Beep(settings)), mock.patch.object(listen, 'engine', lambda: 'faster-whisper'):
+            f = Path(d) / 'script.md'; f.write_text('---\nprovider: beep\n---\n## A\nOne two three four five.\n\nSix seven eight nine.\n', encoding='utf-8'); out = io.StringIO(); notes = lambda: [json.loads(x.read_text(encoding='utf-8')) for x in (Path(d) / 'takes').glob('*/1.json')]
+
+            def run(*a):
+                with mock.patch.object(sys, 'argv', ['voice.py', *map(str, a)]), redirect_stdout(out): return voice.main()
+            with mock.patch.object(listen, '_faster', broken): self.assertEqual(run('speak', f), 0)
+            self.assertIn('faster-whisper does not work here', out.getvalue()); self.assertTrue((Path(d) / 'build' / 'narration.wav').is_file()); self.assertEqual([x for x in notes() if 'heard' in x], [])
+            with mock.patch.object(listen, '_faster', lambda files, *a: [{'text': said[json.loads(Path(x).with_suffix('.json').read_text(encoding='utf-8'))['spoken']], 'words': []} for x in files]): self.assertEqual(run('speak', f), 0)
+            self.assertIn('2 older take(s) were never checked', out.getvalue()); self.assertEqual([x['wrong'] for x in notes()], [0, 0]); self.assertEqual(len(Beep.asked), 2)
+
+    def test_faster_whisper_gets_the_sound_and_not_the_file(self):
+        """Its own reader does not work with new versions of the package "av"."""
+        class Row(list):
+            def astype(self, kind): return self
+            def __truediv__(self, n): return Row(x / n for x in self)
+        got = []
+
+        class Model:
+            def __init__(self, *a, **k): pass
+            def transcribe(self, sound, **k): got.append(sound); return [types.SimpleNamespace(text=' Hello there.', words=[types.SimpleNamespace(word=' Hello', start=.1, end=.4), types.SimpleNamespace(word=' there.', start=.5, end=.9)])], None
+        with tempfile.TemporaryDirectory() as d, mock.patch.dict(sys.modules, {'faster_whisper': types.SimpleNamespace(WhisperModel=Model), 'numpy': types.SimpleNamespace(frombuffer=lambda a, dtype: Row(a), int16='h', float32='f')}), mock.patch.object(listen, 'engine', lambda: 'faster-whisper'):
+            f = Path(d) / 'a.wav'; wav.write(f, tone(1), 24000); r = listen.hear([f])[0]
+        self.assertEqual((r['text'], [w[0] for w in r['words']]), ('Hello there.', ['Hello', 'there.'])); self.assertEqual(len(got[0]), 16000); self.assertLessEqual(max(got[0]), 1); self.assertGreater(max(got[0]), .01)
 
     def test_a_translation_fits_the_finished_video(self):
         class Beep(providers.Provider):

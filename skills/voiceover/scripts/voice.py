@@ -159,10 +159,12 @@ def batch(todo, p, model, voice, folder):
 
 
 def check(made: list, language):
-    """Listens to new takes and writes down what was understood."""
+    """Listens to takes and writes down what was understood. This is an extra: when the recognizer breaks, the narration still gets finished."""
     made = [(p, n) for p, n in made if p.spoken]
     if not made or not listen.engine(): return
-    for (p, n), heard in zip(made, listen.hear([p.folder / f'{n}.wav' for p, n in made], language)): p.note_heard(n, heard)
+    try: heard = listen.hear([p.folder / f'{n}.wav' for p, n in made], language)
+    except SystemExit as e: print(f'  {e}\n  So nobody has checked the words. The next "voice.py speak" tries it again'); return
+    for (p, n), h in zip(made, heard): p.note_heard(n, h)
 
 
 # ---- joining ----
@@ -276,15 +278,18 @@ def cmd_speak(args, only=None, extra=False):
     waiting = {k for o in open_orders(folder).values() for k in o['keys']}
     if not getattr(args, 'batch', False) and not extra and waiting & {x.key for x in todo}: raise SystemExit(f'{len(waiting & {x.key for x in todo})} of these pieces are already ordered at half price. Collect them: the same command with --batch. Or delete {folder / "orders.json"}, and they are ordered and paid again')
     if len(todo) > 1 and not listen.engine() and not args.no_check: print('No speech recognizer found, so the words are not checked. See: voice.py doctor')
-    spent, lost, english = 0.0, 0, language.lower().startswith('en')
+    spent, lost, made, english = 0.0, 0, [], language.lower().startswith('en')
     if todo or getattr(args, 'batch', False) and open_orders(folder):
         if getattr(args, 'batch', False):
             if not getattr(p, 'batches', False): raise SystemExit(f'{p.name} has no batch orders here. Only Gemini has them')
             made, cost, lost = batch(todo, p, model, voice, folder)
         else: made, cost, lost = record(todo, p, model, voice, plan, args.jobs)
         spent += cost
-        if not args.no_check: check(made, language)
         for x, n in made if extra else []: x.pick(n)                          # the take you asked for is used until you pick another
+    if not args.no_check and listen.engine():                               # also older takes, from the time before there was a recognizer
+        unheard = [(x, t['number']) for x in pieces if x.spoken and (not want or x.step.id in want) for t in x.takes() if 'wrong' not in t]; old = len(unheard) - len(made)
+        if old > 0: print(f'{old} older take(s) were never checked, so I listen to them now')
+        check(unheard, language)
     usual = takes.usual_pace(pieces)
     while not args.no_check and listen.engine() and not extra:              # try again where the words are wrong
         bad = [x for x in pieces if (not want or x.step.id in want) and x.takes() and len(x.takes()) < args.takes and not (x.folder / 'pick').exists() and x.problems(x.chosen(usual), usual, english)]
@@ -353,7 +358,8 @@ def cmd_say(args):
         if pause and track is not None: track.extend(wav.quiet(rate, pause))
     if track is None: raise SystemExit('There is nothing to say')
     raw = Path(args.out).with_suffix('.raw.wav'); wav.write(raw, track, rate); wav.master(raw, args.out, scripts.number(s.meta, 'lufs', -16)); raw.unlink()
-    heard = listen.hear([args.out], p.settings.get('language') or 'en')[0]['text'] if listen.engine() and not args.no_check else ''
+    try: heard = listen.hear([args.out], p.settings.get('language') or 'en')[0]['text'] if listen.engine() and not args.no_check else ''
+    except SystemExit as e: heard = f'not checked. {e}'
     print(f'{args.out}: {len(track) / rate:.1f} s, {p.name}, {model}, voice {voice}, {money(cost)}' + (f'\n  heard: {heard}' if heard else ''))
 
 
