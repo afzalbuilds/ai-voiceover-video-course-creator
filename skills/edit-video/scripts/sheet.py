@@ -17,7 +17,7 @@ from chrome import Page
 def moments(path, a, b, count, every=.5) -> list:
     """[(seconds, jpg)]: pictures that differ, spread evenly over everything that happens."""
     with tempfile.TemporaryDirectory() as tmp:
-        subprocess.run([wav.ffmpeg(), '-v', 'error', '-ss', f'{a:.3f}', '-t', f'{b - a:.3f}', '-i', str(path), '-an', '-vf', f'fps={1 / every},mpdecimate=hi=1200:lo=500:frac=0.02,scale=640:-2', *wav.as_they_come(), '-frame_pts', '1', '-q:v', '4', str(Path(tmp) / '%07d.jpg')], check=True, capture_output=True)
+        subprocess.run([wav.ffmpeg(), '-v', 'error', '-ss', f'{a:.3f}', '-t', f'{b - a:.3f}', '-i', str(path), '-an', '-vf', f'fps={1 / every},mpdecimate=hi=1200:lo=500:frac=0.02,scale=640:-2', '-fps_mode', 'passthrough', '-frame_pts', '1', '-q:v', '4', str(Path(tmp) / '%07d.jpg')], check=True, capture_output=True)
         f = sorted(Path(tmp).glob('*.jpg')); pick = f if len(f) <= count else [f[round(i * (len(f) - 1) / max(1, count - 1))] for i in range(max(1, count))]
         return [(a + int(x.stem) * every, x.read_bytes()) for x in pick]
 

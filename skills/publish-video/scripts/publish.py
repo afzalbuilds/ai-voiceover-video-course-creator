@@ -117,6 +117,7 @@ def cmd_thumbnail(args):
     from deck import ASSETS as DECK, Lesson
     folder = Path(args.lesson); source = folder if folder.suffix == '.html' else folder / 'thumbnail.html'
     if not source.is_file():
+        if not folder.is_dir(): raise SystemExit(f'{folder} is not a folder with a lesson and not an .html file' if folder.exists() else f'{folder} does not exist')
         source.write_text(FIRST, encoding='utf-8'); print(f'{source}: three versions to fill in. Replace every "...", then run this again'); return 0
     deck = Lesson(source); deck.need(); n = len(deck.sections)
     if not n: raise SystemExit(f'{source} has no <section class="slide thumb">')

@@ -34,6 +34,7 @@ import files
 import footage
 import privacy
 import voice
+import wav
 from deck import Lesson
 
 for stream in (sys.stdout, sys.stderr):
@@ -165,9 +166,14 @@ def notes(items, states, extra):
     for d in extra: print(f'LOOK  {d} is not in outline.md, so it is left out')
 
 
+def found(course) -> tuple:
+    items, extra = lessons(Path(course))
+    if not items: raise SystemExit(f'No lessons in {course}. "course.py new {course}" makes them from outline.md')
+    return items, extra
+
+
 def cmd_status(args):
-    items, extra = lessons(Path(args.course))
-    if not items: raise SystemExit(f'No lessons in {args.course}. "course.py new {args.course}" makes them from outline.md')
+    items, extra = found(args.course)
     states = [look(x) for x in items]; table(items, states); notes(items, states, extra); return 0
 
 
@@ -254,7 +260,7 @@ def pick(items, only):
 
 
 def cmd_build(args):
-    items, extra = lessons(Path(args.course)); items = pick(items, args.only); states = [look(x) for x in items]; who = lambda x: f'{x.label} {x.title}'; left, speak = [], []
+    items, extra = found(args.course); items = pick(items, args.only); states = [look(x) for x in items]; who = lambda x: f'{x.label} {x.title}'; left, speak = [], []
     for x, s in zip(items, states):
         if need(s) == 'write the script': left.append((x, s['why'] or 'the script is not finished'))
         elif s['voice'] != 'ok' and s['by'] == voice.OWN: left.append((x, 'the words have changed. Record the new sentences, then "voice.py use"'))
@@ -295,7 +301,7 @@ def cmd_build(args):
 
 # ---- the files for a platform ----
 def cmd_pack(args):
-    root = Path(args.course); items, extra = lessons(root); out = Path(args.out); listing = out / 'contents.csv'; bad = 0; own = privacy.own_words(root)
+    root = Path(args.course); items, extra = found(root); out = Path(args.out); listing = out / 'contents.csv'; bad = 0; own = privacy.own_words(root)
     if out.exists() and any(out.iterdir()):
         if not listing.is_file(): raise SystemExit(f'{out} holds other files. Give a new folder')
         with listing.open(encoding='utf-8-sig', newline='') as f: old = [x for row in csv.DictReader(f) for x in (row.get('files') or '').split(' | ')]
@@ -336,10 +342,10 @@ def cmd_doctor(args):
     import chrome
     import listen
     import providers
-    system = {'Darwin': 0, 'Windows': 1}.get(platform.system(), 2); ffmpeg = shutil.which('ffmpeg'); has = subprocess.run([ffmpeg, '-hide_banner', '-encoders'], capture_output=True, encoding='utf-8', errors='replace').stdout if ffmpeg else ''
+    system = {'Darwin': 0, 'Windows': 1}.get(platform.system(), 2); ffmpeg = shutil.which('ffmpeg'); has = subprocess.run([ffmpeg, '-hide_banner', '-encoders'], capture_output=True, encoding='utf-8', errors='replace').stdout if ffmpeg else ''; number = '.'.join(map(str, wav.version())) if wav.version() < (99, 0) else 'yes'
     keys = [n for n in providers.NAMES if providers.get(n).keys and providers.get(n).has_key()]
     rows = [('Python 3.9 or newer', platform.python_version() if sys.version_info >= (3, 9) else '', 'everything', ('brew install python', 'winget install Python.Python.3.12', 'sudo apt install python3')),
-            ('ffmpeg and ffprobe', 'yes' if ffmpeg and shutil.which('ffprobe') and 'libx264' in has else '', 'sound and video', ('brew install ffmpeg', 'winget install ffmpeg', 'sudo apt install ffmpeg')),
+            ('ffmpeg 5.1 or newer', number if ffmpeg and shutil.which('ffprobe') and 'libx264' in has and wav.version() >= wav.OLDEST else '', 'sound and video', (wav.too_old(),) * 3 if (0, 0) < wav.version() < wav.OLDEST else ('This one was built without libx264. Get another one from https://ffmpeg.org/download.html',) * 3 if has and 'libx264' not in has else ('brew install ffmpeg', 'winget install ffmpeg', 'sudo apt install ffmpeg')),
             ('Chrome, Edge or Chromium', Path(chrome.find()).name if chrome.find() else '', 'slides, video, thumbnails', ('brew install --cask google-chrome', 'Edge is part of Windows', 'sudo apt install chromium')),
             ('speech recognizer', listen.engine(), 'checks every word, exact captions, cuts recordings', ('brew install whisper-cpp', 'pip install faster-whisper', 'pip install faster-whisper')),
             ('text recognition', privacy.reader(), 'finds passwords in the picture', ('xcode-select --install', 'winget install tesseract-ocr.tesseract', 'sudo apt install tesseract-ocr')),

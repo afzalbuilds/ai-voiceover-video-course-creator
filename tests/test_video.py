@@ -137,10 +137,11 @@ class Files(unittest.TestCase):
         self.assertEqual([footage.seconds(x) for x in (12, '0:12', '1:02.5', '1:00:01')], [12, 12, 62.5, 3601])
         with self.assertRaises(SystemExit): footage.seconds('soon')
 
-    def test_options_have_the_names_of_the_installed_ffmpeg(self):
-        for number, keep, read in (((4, 4), '-vsync', '-filter_complex_script'), ((6, 1), '-fps_mode', '-filter_complex_script'), ((8, 0), '-fps_mode', '-/filter_complex')):
-            with mock.patch.object(wav, 'version', return_value=number): self.assertEqual((wav.as_they_come()[0], wav.filters_from('a.txt')[0]), (keep, read))
-        self.assertGreater(wav.version(), (3, 0))
+    def test_different_versions_of_ffmpeg(self):
+        for number, read in (((6, 1), '-filter_complex_script'), ((8, 0), '-/filter_complex')):
+            with mock.patch.object(wav, 'version', return_value=number): self.assertEqual(wav.filters_from('a.txt')[0], read)
+        with mock.patch.object(wav, 'version', return_value=(4, 4)), self.assertRaisesRegex(SystemExit, 'has the version 4.4, and 5.1 or newer'): wav.ffmpeg()
+        self.assertGreaterEqual(wav.version(), wav.OLDEST)
 
     def test_one_picture_of_a_video(self):
         d = Path(tempfile.mkdtemp()); ff('-f', 'lavfi', '-i', 'testsrc=s=320x180:r=10:d=2', '-pix_fmt', 'yuv420p', d / 'a.mp4'); r = run('sheet', d / 'a.mp4', '--count', '1', '-o', d / 'a.png'); self.assertEqual(r.returncode, 0, r.stderr); self.assertTrue((d / 'a.png').is_file())

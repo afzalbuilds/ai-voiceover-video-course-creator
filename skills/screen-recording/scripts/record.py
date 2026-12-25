@@ -332,8 +332,10 @@ def cmd_run(args):
 def cmd_again(args):
     f = Path(args.folder); log = f / 'commands.json' if f.is_dir() else f
     if not log.is_file(): raise SystemExit(f'{log} does not exist. "record.py run" writes it')
-    kept = json.loads(log.read_text(encoding='utf-8')); changed = left = 0
-    if not args.yes: print('These commands would run again:\n' + '\n'.join(f'  {c["command"]}' for c in kept.values()) + '\nAdd --yes to run them'); return 0
+    changed = left = 0
+    try: kept = json.loads(files.read(log)); commands = [c['command'] for c in kept.values()]
+    except (ValueError, AttributeError, TypeError, KeyError): raise SystemExit(f'{log} is not the list that "record.py run" writes') from None
+    if not args.yes: print('These commands would run again:\n' + '\n'.join(f'  {c}' for c in commands) + '\nAdd --yes to run them'); return 0
     for name, c in kept.items():
         at = (log.parent.resolve() / c['folder']).resolve()
         if not at.is_dir(): print(f'  SKIPPED {c["command"]}: its folder {at} is not there any more'); changed += 1; left += 1; continue

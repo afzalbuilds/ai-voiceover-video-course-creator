@@ -101,7 +101,7 @@ claude plugin install video-course-creator@afzalbuilds-creator
 
 I installed it in Claude Code. The files for the other apps follow the same format as my other plugins. Please tell me if one of them does not work.
 
-**What it needs:** Python 3.9 or newer, ffmpeg, and Chrome, Edge or Chromium. There is nothing to install with pip or npm. A speech recognizer ([whisper.cpp](https://github.com/ggml-org/whisper.cpp) or faster-whisper) is optional. With it, every take is checked word by word. This shows what is missing, and how to get it:
+**What it needs:** Python 3.9 or newer, ffmpeg 5.1 or newer, and Chrome, Edge or Chromium. There is nothing to install with pip or npm. A speech recognizer ([whisper.cpp](https://github.com/ggml-org/whisper.cpp) or faster-whisper) is optional. With it, every take is checked word by word. This shows what is missing, and how to get it:
 
 ```bash
 python3 skills/make-lesson/scripts/course.py doctor

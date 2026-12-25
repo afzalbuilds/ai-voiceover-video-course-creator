@@ -21,8 +21,9 @@ def _stop(t): raise SystemExit('ffmpeg: ' + t.strip()[-400:])
 
 def frames(path) -> list:
     """Loudness of every 10 ms, a little smoothed, in dB."""
-    raw = subprocess.run([wav.ffmpeg(), '-v', 'error', '-i', str(path), '-map', '0:a:0', '-ac', '1', '-ar', '16000', '-f', 's16le', '-'], capture_output=True, check=True).stdout
-    e = [10 ** (v / 10) for v in wav.levels(wav.from_bytes(raw), 16000)] or [1e-12]; return [10 * math.log10(sum(e[max(0, i - 2):i + 3]) / len(e[max(0, i - 2):i + 3])) for i in range(len(e))]
+    p = subprocess.run([wav.ffmpeg(), '-v', 'error', '-i', str(path), '-map', '0:a:0', '-ac', '1', '-ar', '16000', '-f', 's16le', '-'], capture_output=True)
+    if p.returncode or not p.stdout: raise SystemExit(f'{path} has no sound that I can read')
+    e = [10 ** (v / 10) for v in wav.levels(wav.from_bytes(p.stdout), 16000)] or [1e-12]; return [10 * math.log10(sum(e[max(0, i - 2):i + 3]) / len(e[max(0, i - 2):i + 3])) for i in range(len(e))]
 
 
 def master(src: Path, dst: Path, lufs=-16.0, clean=''):

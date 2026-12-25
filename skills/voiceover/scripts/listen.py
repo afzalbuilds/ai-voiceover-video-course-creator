@@ -59,6 +59,11 @@ def hear(files: list, language: str = 'en', names=None) -> list:
         return {'whisper.cpp': _cpp, 'faster-whisper': _faster, 'openai-whisper': _openai}[which](files, code, Path(tmp), hint)
 
 
+def _small(f, to, *more):
+    """One channel with 16 kHz, as the recognizers want it."""
+    if subprocess.run([wav.ffmpeg(), '-v', 'error', '-y', '-i', str(f), *more, '-ar', '16000', '-ac', '1', str(to)], stderr=subprocess.DEVNULL).returncode: raise SystemExit(f'{f} has no sound that I can read')
+
+
 def _cpp(files, language, tmp, hint=''):
     model = model_file(); preset = re.sub(r'-q\d.*$', '', model.stem.replace('ggml-', '', 1)).replace('large-v', 'large.v').replace('v3-turbo', 'v3.turbo')
     exact = ['--dtw', preset, '-nfa'] if preset in PRESETS else []          # the precise word times, about 0.1 to 0.4 s accurate
@@ -68,8 +73,7 @@ def _cpp(files, language, tmp, hint=''):
         if not todo: break
         for group in ([todo] if pad == 0.4 else [[i] for i in todo]):
             small = {i: tmp / f'{i}-{pad}.wav' for i in group}
-            for i in group:
-                subprocess.run([wav.ffmpeg(), '-v', 'error', '-y', '-i', str(files[i]), '-af', f'apad=pad_dur={pad}', '-ar', '16000', '-ac', '1', str(small[i])], check=True)
+            for i in group: _small(files[i], small[i], '-af', f'apad=pad_dur={pad}')
             subprocess.run(['whisper-cli', '-m', str(model), '-l', language, '-ml', '1', '-sow', '-ojf', *exact, *(['--prompt', hint] if hint else []), '-np', *map(str, small.values())], stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
             for i in group:
                 j = Path(str(small[i]) + '.json')
@@ -103,7 +107,7 @@ def _faster(files, language, tmp, hint=''):
 
 def _openai(files, language, tmp, hint=''):
     small = [tmp / f'{i}.wav' for i in range(len(files))]                    # its results are named after the files, and all takes are called 1.wav
-    for f, s in zip(files, small): subprocess.run([wav.ffmpeg(), '-v', 'error', '-y', '-i', str(f), '-ar', '16000', '-ac', '1', str(s)], check=True)
+    for f, s in zip(files, small): _small(f, s)
     p = subprocess.run(['whisper', *map(str, small), '--model', os.environ.get('WHISPER_MODEL', 'small'), '--language', language, '--word_timestamps', 'True', '--output_format', 'json', '--output_dir', str(tmp), *(['--initial_prompt', hint] if hint else [])],
                        stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, encoding='utf-8', errors='replace')
     out = []

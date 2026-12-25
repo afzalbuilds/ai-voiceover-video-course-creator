@@ -114,7 +114,7 @@ def prepare(lesson, fps=30, tell=print) -> dict:
             shutil.rmtree(folder, ignore_errors=True); folder.mkdir(parents=True); rows = []
             for j, (at, a, b, speed) in enumerate(jobs):
                 chain = ','.join(x for x in (covers(hide, a), f'setpts=(PTS-STARTPTS)/{speed:.6f}', f'fps={fps}', 'mpdecimate', as_jpg(info['video'], f'{wide}:-2' if wide != w else 'iw:ih')) if x)
-                p = subprocess.run([wav.ffmpeg(), '-v', 'error', '-ss', f'{a:.3f}', '-t', f'{b - a:.3f}', '-i', str(f.resolve()), '-an', '-vf', chain, *wav.as_they_come(), '-frame_pts', '1', '-q:v', '2', f'{j}-%06d.jpg'], cwd=str(folder), capture_output=True, encoding='utf-8', errors='replace')      # inside the folder, because its path may hold a % as well
+                p = subprocess.run([wav.ffmpeg(), '-v', 'error', '-ss', f'{a:.3f}', '-t', f'{b - a:.3f}', '-i', str(f.resolve()), '-an', '-vf', chain, '-fps_mode', 'passthrough', '-frame_pts', '1', '-q:v', '2', f'{j}-%06d.jpg'], cwd=str(folder), capture_output=True, encoding='utf-8', errors='replace')      # inside the folder, because its path may hold a % as well
                 if p.returncode: raise SystemExit(f'ffmpeg could not read {f}: {p.stderr.strip()[-300:]}')
                 for x in sorted(folder.glob(f'{j}-*.jpg')): rows.append([round(at + int(x.stem.split('-')[1]) / fps, 4), x.name])
             if not rows: raise SystemExit(f'{name}: there is no picture between the given times')

@@ -7,6 +7,7 @@ import sys
 import tempfile
 import time
 import unittest
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from unittest import mock
 
@@ -116,6 +117,16 @@ class Course(unittest.TestCase):
         args = course.argparse.Namespace(course=str(self.root), only='1', until='video', batch=False, draft=False, size=None, max_dollars=1.0, dry_run=False)
         with mock.patch.object(course, 'price', return_value=(10, .8, 'gemini')), mock.patch.object(course, 'run', side_effect=AssertionError('something was started')), self.assertRaises(SystemExit) as e: course.cmd_build(args)
         self.assertIn('limit', str(e.exception))
+
+class Answers(unittest.TestCase):
+    def test_a_wrong_file_gets_a_sentence_and_no_python_error(self):
+        """A video without sound, a file that is no video, one that is not there, and a folder without a lesson, for the programs of all skills."""
+        d = Path(tempfile.mkdtemp()); (d / 'empty').mkdir(); (d / 'text.mp4').write_text('this is no video', encoding='utf-8'); subprocess.run([voice.wav.ffmpeg(), '-v', 'error', '-f', 'lavfi', '-i', 'testsrc=s=320x180:r=10:d=2', '-pix_fmt', 'yuv420p', str(d / 'silent.mp4')], check=True)
+        ask = {'edit-video/scripts/video.py': [['render'], ['scan'], ['tighten'], ['sound'], ['captions'], ['check'], ['sheet']], 'publish-video/scripts/publish.py': [['thumbnail'], ['page', '-o', d / 'page'], ['stream', '-o', d / 'stream']], 'voiceover/scripts/voice.py': [['lint'], ['estimate'], ['sample']],
+               'slides/scripts/slides.py': [['check'], ['pptx']], 'screen-recording/scripts/record.py': [['browser'], ['again']], 'make-lesson/scripts/course.py': [['status'], ['build'], ['pack', '-o', d / 'up']]}
+        jobs = [(program, command, d / name, more) for program, all_ in ask.items() for command, *more in all_ for name in ('silent.mp4', 'text.mp4', 'missing.mp4', 'empty')]
+        with ThreadPoolExecutor(4) as pool: answers = list(pool.map(lambda j: subprocess.run([sys.executable, str(HERE.parent / 'skills' / j[0]), j[1], str(j[2]), *map(str, j[3])], capture_output=True, encoding='utf-8', errors='replace', timeout=200), jobs))
+        for (program, command, f, _), r in zip(jobs, answers): self.assertNotIn('Traceback', r.stderr, f'{program} {command} {f.name}'); self.assertTrue((r.stdout + r.stderr).strip(), f'{program} {command} {f.name}')
 
 
 if __name__ == '__main__': unittest.main()

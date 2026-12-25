@@ -13,20 +13,27 @@ import sys
 from operator import mul
 from pathlib import Path
 
-
-def ffmpeg() -> str:
-    f = shutil.which('ffmpeg')
-    if not f: raise SystemExit('ffmpeg is missing. Install it: "brew install ffmpeg" (Mac), "winget install ffmpeg" (Windows), "sudo apt install ffmpeg" (Linux)')
-    return f
+OLDEST = (5, 1)                                               # of ffmpeg, from the year 2022
 
 
 @functools.lru_cache(maxsize=None)
 def version() -> tuple:
     """(7, 1) for ffmpeg 7.1. A build that has no number is a new one."""
-    m = re.search(r'version n?(\d+)\.(\d+)', subprocess.run([ffmpeg(), '-version'], capture_output=True, encoding='utf-8', errors='replace').stdout); return (int(m[1]), int(m[2])) if m else (99, 0)
+    f = shutil.which('ffmpeg')
+    if not f: return (0, 0)
+    m = re.search(r'version n?(\d+)\.(\d+)', subprocess.run([f, '-version'], capture_output=True, encoding='utf-8', errors='replace').stdout); return (int(m[1]), int(m[2])) if m else (99, 0)
 
 
-def as_they_come() -> list: return ['-vsync', '0'] if version() < (5, 1) else ['-fps_mode', 'passthrough']                      # keeps the frames of a video. ffmpeg 5.1 gave it a new name, ffmpeg 9 forgot the old one
+def ffmpeg() -> str:
+    f = shutil.which('ffmpeg')
+    if not f: raise SystemExit('ffmpeg is missing. Install it: "brew install ffmpeg" (Mac), "winget install ffmpeg" (Windows), "sudo apt install ffmpeg" (Linux)')
+    if version() < OLDEST: raise SystemExit(too_old())
+    return f
+
+
+def too_old() -> str: return '{} has the version {}.{}, and {}.{} or newer is needed. Get one from https://ffmpeg.org/download.html'.format(shutil.which('ffmpeg'), *version(), *OLDEST)
+
+
 def filters_from(file) -> list: return ['-filter_complex_script' if version() < (7, 0) else '-/filter_complex', str(file)]
 
 

@@ -9,8 +9,9 @@ from pathlib import Path
 
 def read(path, strict=True) -> str:
     """The text of a file that a person or a program wrote. Some editors on Windows put a mark in front of it or write UTF-16."""
-    raw = Path(path).read_bytes()
-    try: text = raw.decode('utf-16' if raw[:2] in (b'\xff\xfe', b'\xfe\xff') else 'utf-8-sig', 'strict' if strict else 'replace')
+    raw = Path(path).read_bytes(); wide = raw[:2] in (b'\xff\xfe', b'\xfe\xff')
+    if strict and not wide and b'\0' in raw[:4096]: raise SystemExit(f'{path} is not a text file')
+    try: text = raw.decode('utf-16' if wide else 'utf-8-sig', 'strict' if strict else 'replace')
     except UnicodeDecodeError: raise SystemExit(f'{path} is not saved as UTF-8. Open it in your editor and save it again with the encoding UTF-8') from None
     return text.replace('\r\n', '\n').replace('\r', '\n')
 

@@ -479,8 +479,9 @@ def cmd_clone(args):
 
 def cmd_doctor(args):
     ok = lambda x: 'yes' if x else 'no '
-    print(f'Python {platform.python_version()}   ffmpeg {ok(shutil.which("ffmpeg"))}   speech recognizer: {listen.engine() or "none"}' + (f' ({listen.model_file().name})' if listen.engine() == 'whisper.cpp' else ''))
-    if not shutil.which('ffmpeg'): print('  ffmpeg is needed: brew install ffmpeg, winget install ffmpeg, or sudo apt install ffmpeg')
+    print(f'Python {platform.python_version()}   ffmpeg {ok(wav.version() >= wav.OLDEST)}   speech recognizer: {listen.engine() or "none"}' + (f' ({listen.model_file().name})' if listen.engine() == 'whisper.cpp' else ''))
+    try: wav.ffmpeg()
+    except SystemExit as e: print(f'  {e}')
     if not listen.engine(): print('  ' + listen.HELP.replace('\n', '\n  '))
     print('\nservice             key    clones  tested')
     for n in providers.NAMES:

@@ -131,7 +131,7 @@ def in_rows(rows, own) -> list:
 def movie(path: Path, every=1.0, own=(), tell=lambda t: None) -> list:
     """[(kind, from, to, box)] in a video. Reads one picture every so many seconds, but only when something has changed."""
     with tempfile.TemporaryDirectory() as tmp:
-        rate = 1 / every; p = subprocess.run([wav.ffmpeg(), '-v', 'error', '-i', str(path), '-an', '-vf', f'fps={rate:.4f},mpdecimate=hi=600:lo=200:frac=0.02', *wav.as_they_come(), '-frame_pts', '1', '-q:v', '2', str(Path(tmp) / '%07d.jpg')], capture_output=True, encoding='utf-8', errors='replace')
+        rate = 1 / every; p = subprocess.run([wav.ffmpeg(), '-v', 'error', '-i', str(path), '-an', '-vf', f'fps={rate:.4f},mpdecimate=hi=600:lo=200:frac=0.02', '-fps_mode', 'passthrough', '-frame_pts', '1', '-q:v', '2', str(Path(tmp) / '%07d.jpg')], capture_output=True, encoding='utf-8', errors='replace')
         if not p.returncode and not any(Path(tmp).iterdir()): subprocess.run([wav.ffmpeg(), '-v', 'error', '-i', str(path), '-frames:v', '1', '-update', '1', str(Path(tmp) / '0000000.jpg')], capture_output=True)      # a very short clip
         files = sorted(Path(tmp).glob('*.jpg'))
         if p.returncode or not files: raise SystemExit(f'{path} cannot be read as a video')
