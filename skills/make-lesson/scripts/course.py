@@ -347,7 +347,7 @@ def cmd_doctor(args):
     rows = [('Python 3.9 or newer', platform.python_version() if sys.version_info >= (3, 9) else '', 'everything', ('brew install python', 'winget install Python.Python.3.12', 'sudo apt install python3')),
             ('ffmpeg 5.1 or newer', number if ffmpeg and shutil.which('ffprobe') and 'libx264' in has and wav.version() >= wav.OLDEST else '', 'sound and video', (wav.too_old(),) * 3 if (0, 0) < wav.version() < wav.OLDEST else ('This one was built without libx264. Get another one from https://ffmpeg.org/download.html',) * 3 if has and 'libx264' not in has else ('brew install ffmpeg', 'winget install ffmpeg', 'sudo apt install ffmpeg')),
             ('Chrome, Edge or Chromium', Path(chrome.find()).name if chrome.find() else '', 'slides, video, thumbnails', ('brew install --cask google-chrome', 'Edge is part of Windows', 'sudo apt install chromium')),
-            ('speech recognizer', listen.engine(), 'checks every word, exact captions, cuts recordings', ('brew install whisper-cpp', 'pip install faster-whisper', 'pip install faster-whisper')),
+            ('speech recognizer', listen.engine(), 'checks every word, exact captions, cuts recordings', (listen.how(),) * 3),
             ('text recognition', privacy.reader(), 'finds passwords in the picture', ('xcode-select --install', 'winget install tesseract-ocr.tesseract', 'sudo apt install tesseract-ocr')),
             ('voice service', ', '.join(keys), 'an AI voice', ('voice.py doctor --provider gemini shows how to add a key. Free and without a key: voice.py speak LESSON --provider system, or your own recording',) * 3)]
     for what, there, why, how in rows: print(f'  {"ok   " if there else "-    "} {what:26} {there or "missing, for: " + why + ". " + how[system]}')

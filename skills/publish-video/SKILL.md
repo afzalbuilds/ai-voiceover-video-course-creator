@@ -7,7 +7,7 @@ description: Prepares a finished video or course for publishing on YouTube, Udem
 
 `scripts/publish.py` prepares the files and checks them. **It never uploads anything.** Uploading, publishing and answering the questions of a platform stay with the user, because they are responsible for it.
 
-Needs Python 3.9 or newer and ffmpeg. Thumbnails also need Chrome, Edge or Chromium. Commands start in the folder of this skill, and `lesson/` stands for the user's lesson folder, which lies in their project and never inside the plugin.
+Needs Python 3.9 or newer and ffmpeg 5.1 or newer. Thumbnails also need Chrome, Edge or Chromium. Commands start in the folder of this skill, and `lesson/` stands for the user's lesson folder, which lies in their project and never inside the plugin. On Windows, write `python` in place of `python3`.
 
 ## What is asked for?
 

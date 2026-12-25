@@ -5,7 +5,7 @@ description: Turns slides, narration and recordings into a finished video, and e
 
 # Editing video
 
-`scripts/video.py` does all of it. Commands start in the folder of this skill, and `lesson/` stands for the user's lesson folder, which lies in their project and never inside the plugin. It needs Python 3.9 or newer and ffmpeg. Rendering slides also needs Chrome, Edge or Chromium. Listening (captions from speech, cutting by script) needs whisper, `python3 ../voiceover/scripts/voice.py doctor` tells you what is missing. The original file is never changed: every command writes a new one. If you correct captions by hand and render again, your version is kept as `lesson.old.srt`.
+`scripts/video.py` does all of it. Commands start in the folder of this skill, and `lesson/` stands for the user's lesson folder, which lies in their project and never inside the plugin. It needs Python 3.9 or newer and ffmpeg 5.1 or newer. Rendering slides also needs Chrome, Edge or Chromium. Listening (captions from speech, cutting by script) needs whisper, `python3 ../voiceover/scripts/voice.py doctor` tells you what is missing. The original file is never changed: every command writes a new one. If you correct captions by hand and render again, your version is kept as `lesson.old.srt`. On Windows, write `python` in place of `python3`.
 
 ## What do you have?
 

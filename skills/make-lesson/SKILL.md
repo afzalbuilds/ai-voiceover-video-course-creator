@@ -7,7 +7,7 @@ description: Makes a complete technical video or a whole course from an idea, an
 
 This is the way through the other skills. Each step names the skill with the details: read it when you get there, not before.
 
-Commands start in the folder of this skill, and `lesson/` stands for the path of the lesson folder. Make that folder where the user works, in their project or in a new folder beside it, never inside the plugin: an update of the plugin would delete it.
+Commands start in the folder of this skill, and `lesson/` stands for the path of the lesson folder. On Windows, write `python` in place of `python3`. Make that folder where the user works, in their project or in a new folder beside it, never inside the plugin: an update of the plugin would delete it.
 
 ## First: is everything here?
 
@@ -105,7 +105,7 @@ Find the sentence in `script.md` or the slide in `slides.html`, change it, then 
 | `video.py` | `edit-video/scripts` | render, shorts, cut, sound, captions, privacy, check |
 | `publish.py` | `publish-video/scripts` | thumbnails, texts, web page, SCORM, streaming |
 
-Each one explains itself with `--help`. They need Python 3.9, ffmpeg and a browser, and never change an original file. They replace only files that they made themselves. When something else stands in the way, or somebody corrected a file by hand, it is kept as `NAME.old` and the program says so: tell the user, and take their corrections over into the script or the slides.
+Each one explains itself with `--help`. They never change an original file. They replace only files that they made themselves. When something else stands in the way, or somebody corrected a file by hand, it is kept as `NAME.old` and the program says so: tell the user, and take their corrections over into the script or the slides.
 
 ## At the end, tell the user
 

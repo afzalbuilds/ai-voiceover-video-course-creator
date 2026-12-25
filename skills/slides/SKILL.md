@@ -7,7 +7,7 @@ description: Creates professional presentations and slide decks for technical co
 
 One file, `slides.html`, with one section for each scene. `scripts/slides.py` turns it into a talk, a page, pictures, PDF and PowerPoint. The skill `edit-video` turns the same file into a video.
 
-Needs Python 3.9 or newer, ffmpeg, and Chrome, Edge or Chromium. No packages. Commands start in the folder of this skill, and `lesson/` stands for the user's lesson folder, which lies in their project and never inside the plugin.
+Needs Python 3.9 or newer, ffmpeg 5.1 or newer, and Chrome, Edge or Chromium. No packages. Commands start in the folder of this skill, and `lesson/` stands for the user's lesson folder, which lies in their project and never inside the plugin. On Windows, write `python` in place of `python3`.
 
 ## How to work
 

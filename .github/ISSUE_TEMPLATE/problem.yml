@@ -1,0 +1,24 @@
+name: Something does not work
+description: An error, a wrong result, or a service that answers in another way than expected
+body:
+  - type: markdown
+    attributes:
+      value: "**An issue is public.** Please remove API keys, the ID of your cloned voice and other private things first."
+  - type: textarea
+    id: what
+    attributes:
+      label: What did you do, and what happened?
+      description: The command, or what you asked the agent, and the message that you got.
+    validations:
+      required: true
+  - type: textarea
+    id: doctor
+    attributes:
+      label: What is installed?
+      description: The output of `python3 skills/make-lesson/scripts/course.py doctor`
+      render: text
+  - type: input
+    id: system
+    attributes:
+      label: System, agent and voice service
+      placeholder: Windows 11, Claude Code, ElevenLabs with eleven_v4

@@ -11,6 +11,8 @@ import os
 import re
 import shutil
 import subprocess
+import sys
+import sysconfig
 import tempfile
 from pathlib import Path
 
@@ -18,10 +20,20 @@ import wav
 
 PRESETS = {'tiny', 'tiny.en', 'base', 'base.en', 'small', 'small.en', 'medium', 'medium.en', 'large.v1', 'large.v2', 'large.v3', 'large.v3.turbo'}
 PLACES = ['~/whisper-models', '~/.cache/whisper.cpp', '~/.cache/whisper-cpp', '~/whisper.cpp/models', '~/models', './models', '/opt/homebrew/share/whisper-cpp', '/usr/local/share/whisper-cpp', '/usr/share/whisper.cpp-models']
-HELP = ('No speech recognition found. It checks the words and times the captions. The easiest way:\n'
-        '    whisper.cpp: "brew install whisper-cpp" (Mac) or see https://github.com/ggml-org/whisper.cpp, then download a model such as\n'
-        '    ggml-large-v3-turbo.bin (best) or ggml-base.en.bin (small) from https://huggingface.co/ggerganov/whisper.cpp into ~/whisper-models\n'
-        '    or: pip install faster-whisper')
+MODEL = 'ggml-large-v3-turbo-q5_0.bin'
+
+
+def how() -> str:
+    """The shortest way to a recognizer on this computer."""
+    model = f'curl -L --create-dirs -o ~/whisper-models/{MODEL} https://huggingface.co/ggerganov/whisper.cpp/resolve/main/{MODEL}'
+    if shutil.which('whisper-cli'): return 'whisper.cpp is here, only its model is missing (574 MB): ' + model
+    if sys.platform == 'darwin': return 'brew install whisper-cpp, and then its model (574 MB): ' + model
+    if sys.prefix == sys.base_prefix and (Path(sysconfig.get_path('stdlib')) / 'EXTERNALLY-MANAGED').is_file():       # most Linux systems do not let pip into their own Python
+        return 'python3 -m venv ~/whisper && ~/whisper/bin/pip install faster-whisper. Then start these programs with ~/whisper/bin/python'
+    return ('python' if sys.platform == 'win32' else 'python3') + ' -m pip install faster-whisper'
+
+
+def missing() -> str: return 'No speech recognition found. It checks the words and times the captions. The easiest way:\n    ' + how()
 
 
 # Without a hint the recognizer sometimes writes everything small and without full stops. One tidy sentence before the start prevents that.
@@ -52,7 +64,7 @@ def hear(files: list, language: str = 'en', names=None) -> list:
     For captions give names: a list of names and technical words, or an empty one. It then writes tidy sentences and spells
     these words as you do. Leave it out when you check a voice, because a hint makes it hear what it expects."""
     which = engine()
-    if not which: raise SystemExit(HELP)
+    if not which: raise SystemExit(missing())
     if not files: return []
     code = (language or 'en').split('-')[0].lower(); hint = '' if names is None else ' '.join(x for x in (TIDY.get(code, ''), ', '.join(names)[:600] + '.' if names else '') if x)
     with tempfile.TemporaryDirectory(prefix='listen-') as tmp:
@@ -120,6 +132,6 @@ def _openai(files, language, tmp, hint=''):
 
 if __name__ == '__main__':
     import sys
-    if len(sys.argv) < 2: print(engine() or HELP, model_file() or '')
+    if len(sys.argv) < 2: print(engine() or missing(), model_file() or '')
     for name, r in zip(sys.argv[1:], hear(sys.argv[1:])):
         print(name, '|', r['text']); print('  ', ' '.join(f'{w}@{a:.2f}' for w, a, b in r['words']))

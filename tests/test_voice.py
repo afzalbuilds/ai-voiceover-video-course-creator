@@ -396,6 +396,17 @@ class Listening(unittest.TestCase):
             self.assertEqual([x['text'] for x in listen.hear(files)], ['1 seconds', '2 seconds', '3 seconds']); self.assertEqual(len(set(seen)), 3)
 
 
+    def test_the_way_to_a_recognizer_fits_the_computer(self):
+        with tempfile.TemporaryDirectory() as d:
+            (Path(d) / 'EXTERNALLY-MANAGED').write_text('', encoding='utf-8'); there = lambda *names: mock.patch.object(listen.shutil, 'which', lambda x: x if x in names else None); here = mock.patch.object(listen.sysconfig, 'get_path', lambda x: d)
+            system = lambda name, own=True: mock.patch.multiple(listen.sys, platform=name, prefix='a' if own else 'b', base_prefix='a')
+            with there(), system('darwin'): self.assertTrue(listen.how().startswith('brew install whisper-cpp')); self.assertTrue(listen.how().endswith(listen.MODEL))
+            with there('whisper-cli'), system('linux'): self.assertIn('only its model', listen.how())
+            with there(), system('linux'), here: self.assertIn('-m venv ~/whisper', listen.how())
+            with there(), system('linux', own=False), here: self.assertEqual(listen.how(), 'python3 -m pip install faster-whisper')
+            with there(), system('win32'), mock.patch.object(listen.sysconfig, 'get_path', lambda x: d + '/none'): self.assertEqual(listen.how(), 'python -m pip install faster-whisper')
+
+
 class WholeRun(unittest.TestCase):
     """A script becomes a narration, with a stand-in voice that beeps for every letter."""
 

@@ -78,10 +78,13 @@ def find(text: str, own=()) -> list:
 
 
 # ---- reading pictures ----
-def reader() -> str:
-    if sys.platform == 'darwin' and shutil.which('swiftc'): return 'apple'
-    if shutil.which('tesseract'): return 'tesseract'
-    return ''
+def tesseract() -> str:
+    """The program. Its installer for Windows does not add the folder to the PATH."""
+    places = [Path(os.environ[v], p) for v, p in (('ProgramFiles', 'Tesseract-OCR/tesseract.exe'), ('LOCALAPPDATA', 'Programs/Tesseract-OCR/tesseract.exe')) if os.environ.get(v)]
+    return shutil.which('tesseract') or next((str(p) for p in places if p.is_file()), '')
+
+
+def reader() -> str: return 'apple' if sys.platform == 'darwin' and shutil.which('swiftc') else 'tesseract' if tesseract() else ''
 
 
 def ocr(files: list) -> dict:
@@ -102,10 +105,12 @@ def ocr(files: list) -> dict:
             if p.returncode: raise SystemExit(f'The text recognition of macOS stopped: {p.stderr.strip()[-200:] or p.returncode}')
             return {d['file']: d['rows'] for d in map(json.loads, p.stdout.splitlines())}
     else:
+        program = tesseract()
+
         def work(group):
             out = {}
             for f in group:
-                p = subprocess.run(['tesseract', str(f), '-', '--psm', '11', 'tsv'], capture_output=True, text=True, encoding='utf-8', errors='replace', env={**os.environ, 'OMP_THREAD_LIMIT': '1'}); rows, w, h = {}, 1, 1
+                p = subprocess.run([program, str(f), '-', '--psm', '11', 'tsv'], capture_output=True, text=True, encoding='utf-8', errors='replace', env={**os.environ, 'OMP_THREAD_LIMIT': '1'}); rows, w, h = {}, 1, 1
                 if p.returncode or not p.stdout.strip(): continue
                 for r in csv.DictReader(p.stdout.splitlines(), delimiter='\t', quoting=csv.QUOTE_NONE):
                     if r['level'] == '1': w, h = int(r['width']), int(r['height'])

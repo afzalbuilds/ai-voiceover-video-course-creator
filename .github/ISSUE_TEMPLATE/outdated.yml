@@ -1,0 +1,15 @@
+name: A price, a limit or a rule has changed
+description: Voice services and video platforms change often. One link is enough
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What is different now?
+    validations:
+      required: true
+  - type: input
+    id: link
+    attributes:
+      label: Link to the official page
+    validations:
+      required: true

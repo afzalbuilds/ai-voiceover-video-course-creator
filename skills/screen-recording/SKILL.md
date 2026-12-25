@@ -15,7 +15,7 @@ Three ways, in this order. Take the first one that can show what you need.
 
 `scripts/record.py` does 1 and 2. For 3, [record-your-screen.md](references/record-your-screen.md) has the settings and a checklist, and the skill `edit-video` cuts the result.
 
-It needs Python 3.9 or newer, ffmpeg, and Chrome, Edge or Chromium. Commands start in the folder of this skill. The files belong into the user's lesson folder, never into the plugin.
+It needs Python 3.9 or newer, ffmpeg 5.1 or newer, and Chrome, Edge or Chromium. Commands start in the folder of this skill. The files belong into the user's lesson folder, never into the plugin. On Windows, write `python` in place of `python3`.
 
 ## 1. Commands and their output
 

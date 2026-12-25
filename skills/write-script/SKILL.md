@@ -68,7 +68,7 @@ Write the notes for the picture while you write the words. A sentence for which 
 python3 ../voiceover/scripts/voice.py lint lesson/
 ```
 
-It counts the time and finds long sentences, long stretches without a change, numbers and signs that a voice reads wrongly, words that will be out of date, and filler words. Then read it once as the viewer from step 1:
+(On Windows: `python`.) It counts the time and finds long sentences, long stretches without a change, numbers and signs that a voice reads wrongly, words that will be out of date, and filler words. Then read it once as the viewer from step 1:
 
 - Is the first sentence worth staying for?
 - Which word is used before it is explained?

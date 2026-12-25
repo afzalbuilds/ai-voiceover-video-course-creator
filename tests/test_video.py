@@ -125,6 +125,13 @@ class Privacy(unittest.TestCase):
         for name in ('broken.mp4', 'broken.png'): (d / name).write_text('no picture', encoding='utf-8'); r = run('scan', d / name); self.assertNotEqual(r.returncode, 0); self.assertNotIn('nothing found', r.stdout); self.assertNotIn('Traceback', r.stderr)
         self.assertIn('not searched: 2 file(s)', run('scan', d).stdout)
 
+    def test_tesseract_is_found_where_windows_puts_it(self):
+        with tempfile.TemporaryDirectory() as d:
+            f = Path(d) / 'Tesseract-OCR' / 'tesseract.exe'; f.parent.mkdir(); f.write_text('', encoding='utf-8')
+            with mock.patch.object(privacy.shutil, 'which', lambda x: None):
+                with mock.patch.dict(privacy.os.environ, {'ProgramFiles': d}): self.assertEqual(privacy.tesseract(), str(f))
+                with mock.patch.dict(privacy.os.environ, {'ProgramFiles': d + '/none', 'LOCALAPPDATA': ''}): self.assertEqual(privacy.tesseract(), '')
+
     def test_covers_start_before_the_text_was_seen(self):
         m = privacy.masks([('x', 5.0, 8.0, [.2, .3, .1, .05])], 8.1); self.assertLessEqual(m[0]['from'], 4); self.assertEqual(m[0]['to'], 8.1); self.assertLess(m[0]['box'][0], .2)
 

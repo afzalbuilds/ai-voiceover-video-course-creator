@@ -1,0 +1,67 @@
+name: first lesson
+# What the README promises to a new user: the example lesson with the free voice of the computer, and all optional programs.
+# Started by hand, because it loads large models.
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  lesson:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v7
+      - name: Programs (Linux)
+        if: runner.os == 'Linux'
+        run: |
+          sudo apt-get update && sudo apt-get install -y ffmpeg espeak-ng tesseract-ocr
+          python3 -m venv ~/whisper && ~/whisper/bin/pip install faster-whisper
+          echo "$HOME/whisper/bin" >> "$GITHUB_PATH"
+      - name: Programs (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          brew install ffmpeg whisper-cpp
+          curl -sSL --create-dirs -o ~/whisper-models/ggml-large-v3-turbo-q5_0.bin https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-large-v3-turbo-q5_0.bin
+      - name: Programs (Windows)
+        if: runner.os == 'Windows'
+        run: |
+          choco install ffmpeg -y --no-progress
+          winget install tesseract-ocr.tesseract --accept-source-agreements --accept-package-agreements --disable-interactivity || choco install tesseract -y --no-progress
+          python -m pip install faster-whisper
+      - name: What is installed
+        run: python skills/make-lesson/scripts/course.py doctor
+      - name: Voices
+        run: python skills/voiceover/scripts/voice.py voices --provider system | head -20
+      - name: Speak
+        run: python skills/voiceover/scripts/voice.py speak examples/how-dns-works --provider system
+      - name: Render
+        if: always()
+        run: python skills/edit-video/scripts/video.py render examples/how-dns-works
+      - name: Look for private things
+        if: always()
+        run: python skills/edit-video/scripts/video.py scan examples/how-dns-works || true
+      - name: Captions from the sound alone
+        if: always()
+        run: python skills/edit-video/scripts/video.py captions examples/how-dns-works/build/lesson.mp4 -o examples/how-dns-works/build/heard.srt
+      - name: Slides as pictures, PDF and PowerPoint
+        if: always()
+        run: |
+          python skills/slides/scripts/slides.py check examples/how-dns-works
+          python skills/slides/scripts/slides.py pdf examples/how-dns-works
+          python skills/slides/scripts/slides.py pptx examples/how-dns-works
+          python skills/edit-video/scripts/video.py sheet examples/how-dns-works
+          python skills/publish-video/scripts/publish.py thumbnail examples/how-dns-works
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with:
+          name: lesson-${{ matrix.os }}
+          path: |
+            examples/how-dns-works/build
+            !examples/how-dns-works/build/frames
+          retention-days: 3

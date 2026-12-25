@@ -5,7 +5,7 @@ description: Makes an AI copy of the user's own voice for narration, with Google
 
 # Cloning a voice
 
-Six steps from a recording to a voice that reads whole courses. The tool is `voice.py` of the skill `voiceover` (`../voiceover/scripts/voice.py` from this folder).
+Six steps from a recording to a voice that reads whole courses. The tool is `voice.py` of the skill `voiceover` (`../voiceover/scripts/voice.py` from this folder). On Windows, write `python` in place of `python3`.
 
 ## 1. Whose voice is it?
 

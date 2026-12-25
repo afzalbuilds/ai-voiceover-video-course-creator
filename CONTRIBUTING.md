@@ -8,7 +8,7 @@ Thank you for helping. Small corrections are as welcome as new parts.
 
 ## Run the tests
 
-There is nothing to install except Python 3.9 or newer, ffmpeg, and Chrome, Edge or Chromium.
+There is nothing to install except Python 3.9 or newer, ffmpeg 5.1 or newer, and Chrome, Edge or Chromium.
 
 ```bash
 python3 -m unittest discover -s tests

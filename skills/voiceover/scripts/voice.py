@@ -381,7 +381,7 @@ def cmd_use(args):
     """A human recording takes the place of the AI voice. Sentences that were said several times are cut down to the last good try."""
     import passes
     s = scripts.load(args.script); out = Path(args.out) if args.out else s.path.parent / 'build'; language = s.meta.get('language') or 'en'; out.mkdir(parents=True, exist_ok=True)
-    if not listen.engine(): raise SystemExit(listen.HELP)
+    if not listen.engine(): raise SystemExit(listen.missing())
     number = lambda k, d: scripts.number(s.meta, k, d); rate, a = 48000, passes.together(args.recording); words = [w for x in s.steps for w in x.words]; first, at = {}, 0
     for x in s.steps: first[x.id] = at; at += len(x.words)
     ends = {first[x.id] + len(x.words) - 1 for x in s.steps}; step_of = {first[x.id] + i: x for x in s.steps for i in range(len(x.words))}; waits = {}
@@ -482,7 +482,7 @@ def cmd_doctor(args):
     print(f'Python {platform.python_version()}   ffmpeg {ok(wav.version() >= wav.OLDEST)}   speech recognizer: {listen.engine() or "none"}' + (f' ({listen.model_file().name})' if listen.engine() == 'whisper.cpp' else ''))
     try: wav.ffmpeg()
     except SystemExit as e: print(f'  {e}')
-    if not listen.engine(): print('  ' + listen.HELP.replace('\n', '\n  '))
+    if not listen.engine(): print('  ' + listen.missing().replace('\n', '\n  '))
     print('\nservice             key    clones  tested')
     for n in providers.NAMES:
         p = providers.get(n); print(f'{n:18}  {"-   " if not p.keys else ok(p.has_key()) + " "}   {ok(p.clones)}     {p.tested}')
