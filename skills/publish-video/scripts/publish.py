@@ -35,11 +35,11 @@ sys.path[:0] = [str(HERE), *(str(NEED / x / 'scripts') for x in ('edit-video', '
 import captions
 import files
 import footage
+import talk
 import wav
 from script import side
 
-for stream in (sys.stdout, sys.stderr):
-    if hasattr(stream, 'reconfigure'): stream.reconfigure(encoding='utf-8', errors='replace')
+talk.set_up()
 
 esc = lambda t: html.escape(str(t), True)
 MADE = 'video-course-creator'                                 # stands in every page and stream that is made here, so that nothing else is replaced

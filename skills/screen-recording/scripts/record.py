@@ -42,10 +42,10 @@ for other in ('edit-video', 'slides', 'voiceover'):
 sys.path[:0] = [str(HERE), *(str(NEED / x / 'scripts') for x in ('edit-video', 'slides', 'voiceover'))]
 import files
 import footage
+import talk
 import wav
 
-for stream in (sys.stdout, sys.stderr):
-    if hasattr(stream, 'reconfigure'): stream.reconfigure(encoding='utf-8', errors='replace')
+talk.set_up()
 
 FPS, MADE = 30, 'record.py'                                   # the second one stands in the file, so that a recording made by hand is not replaced
 ACTIONS = ('open', 'size', 'phone', 'dark', 'click', 'double', 'point', 'type', 'press', 'wait', 'scroll', 'zoom', 'ring', 'hide', 'remove', 'step')

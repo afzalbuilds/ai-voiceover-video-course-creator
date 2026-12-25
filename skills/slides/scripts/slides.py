@@ -26,10 +26,10 @@ import pptx
 from chrome import Page
 from deck import ASSETS, THEMES, Lesson
 import files as texts
+import talk
 import wav                                                        # from the voiceover skill, for the way to ffmpeg
 
-for stream in (sys.stdout, sys.stderr):
-    if hasattr(stream, 'reconfigure'): stream.reconfigure(encoding='utf-8', errors='replace')
+talk.set_up()
 
 
 def clips_of(lesson, video=False):

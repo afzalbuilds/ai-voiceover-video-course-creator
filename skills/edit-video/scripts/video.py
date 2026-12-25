@@ -26,10 +26,10 @@ import captions
 import files
 import footage
 import script as scripts
+import talk
 import wav
 
-for stream in (sys.stdout, sys.stderr):
-    if hasattr(stream, 'reconfigure'): stream.reconfigure(encoding='utf-8', errors='replace')
+talk.set_up()
 
 SCREEN = {'720': 720, '1080': 1080, '1440': 1440, '2160': 2160}
 
@@ -175,13 +175,15 @@ def cmd_captions(args):
         extras(lesson, Path(args.out) if args.out else lesson.out / 'lesson.srt'); return 0
     import listen, sound
     names = [l.split('=')[0].strip() for l in files.read(args.names).splitlines() if l.strip() and not l.startswith('#')] if args.names else []
+    end = footage.probe(src)['duration']
+    if end > 120: print(f'  Listening to {captions.clock(end)} min of sound. This can take some minutes')
     heard = listen.hear([src], args.language, names)[0]['words']; still = wav.pauses(sound.frames(src), .4); steps, now = [], []
     heard = [w for w in heard if not any(a < w[1] + .06 and w[2] - .06 < b for a, b in still)]      # recognizers like to hear "Thank you" in silence
     for i, w in enumerate(heard):                                 # sentences and longer pauses are the units that captions are cut from
         now.append(w)
         if captions.ENDS.search(w[0]) or i + 1 < len(heard) and heard[i + 1][1] - w[2] > 1.2: steps.append({'words': now}); now = []
     if now: steps.append({'words': now})
-    end = footage.probe(src)['duration']; rows = shift([(c['from'], c['to'], captions.text(c)) for c in captions.cues([{'steps': steps}], end)]); outs = [Path(args.out)] if args.out else [src.with_suffix('.srt'), src.with_suffix('.vtt')]
+    rows = shift([(c['from'], c['to'], captions.text(c)) for c in captions.cues([{'steps': steps}], end)]); outs = [Path(args.out)] if args.out else [src.with_suffix('.srt'), src.with_suffix('.vtt')]
     for o in outs: captions.write(o, rows)
     print(f'{" and ".join(map(str, outs))}: {len(rows)} captions. Read them once: names and technical words are where a recognizer goes wrong'); return report(captions.problems(rows, end))
 

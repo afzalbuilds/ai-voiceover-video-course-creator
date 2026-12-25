@@ -40,13 +40,13 @@ import listen
 import providers
 import script as scripts
 import takes
+import talk
 import timing
 import wav
 import web
 from script import Pause
 
-for stream in (sys.stdout, sys.stderr):
-    if hasattr(stream, 'reconfigure'): stream.reconfigure(encoding='utf-8', errors='replace')
+talk.set_up()
 
 
 def money(x): return 'unknown' if x is None else 'free' if x == 0 else f'${x:.4f}' if x < .01 else f'${x:.2f}'
@@ -108,20 +108,20 @@ def record(todo: list, p, model, voice, everything: list, jobs=0, first=True):
         except BaseException: halt.set(); raise
         if not len(take.samples): raise web.ServiceError(0, 'no sound')
         return piece, piece.add(take, {'provider': p.name, 'model': model, 'voice': voice}), take.dollars
-    done, failed, cost = [], [], 0.0
+    done, failed, cost, tell = [], [], 0.0, talk.progress(len(todo), 'pieces spoken')
     with concurrent.futures.ThreadPoolExecutor(jobs or p.at_once) as pool:
         try:
             for f in concurrent.futures.as_completed([pool.submit(one, x) for x in todo]):
                 try:
                     if not f.result(): continue
                     piece, n, dollars = f.result(); done.append((piece, n)); cost += dollars or 0
-                    if sys.stdout.isatty(): print(f'  {len(done)}/{len(todo)} spoken', end='\r', flush=True)
                 except web.ServiceError as e: failed.append(str(e))
+                tell(len(done) + len(failed))
         except BaseException as e:
             halt.set()
             if isinstance(e, KeyboardInterrupt): print('\n  Stopping. I only wait for what is already ordered', flush=True)
             raise
-    if sys.stdout.isatty(): print(' ' * 30, end='\r')
+    tell(len(todo))
     if failed:
         kinds = {x: failed.count(x) for x in failed}
         for x, n in list(kinds.items())[:4]: print(f'  failed {n} time(s): {x}')
@@ -162,9 +162,10 @@ def check(made: list, language):
     """Listens to takes and writes down what was understood. This is an extra: when the recognizer breaks, the narration still gets finished."""
     made = [(p, n) for p, n in made if p.spoken]
     if not made or not listen.engine(): return
-    try: heard = listen.hear([p.folder / f'{n}.wav' for p, n in made], language)
-    except SystemExit as e: print(f'  {e}\n  So nobody has checked the words. The next "voice.py speak" tries it again'); return
-    for (p, n), h in zip(made, heard): p.note_heard(n, h)
+    try:
+        for part in listen.in_portions([p.folder / f'{n}.wav' for p, n in made], language):
+            for i, h in part: p, n = made[i]; p.note_heard(n, h)
+    except SystemExit as e: print(f'  {e}\n  So nobody has checked the words. The next "voice.py speak" tries it again')
 
 
 # ---- joining ----

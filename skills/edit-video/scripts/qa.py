@@ -76,7 +76,7 @@ def in_step(path, caption_file, language='en') -> list:
     import listen, statistics
     from words import tokens
     import difflib
-    heard = listen.hear([path], language)[0]['words']; rows = captions.read(caption_file); a = [(t, s) for w, s, _ in heard for t in tokens(w)]; b, first = [], []
+    print('  Listening to the whole video. This can take some minutes'); heard = listen.hear([path], language)[0]['words']; rows = captions.read(caption_file); a = [(t, s) for w, s, _ in heard for t in tokens(w)]; b, first = [], []
     for x, _, lines in rows: ts = [t for w in ' '.join(lines).split() for t in tokens(w)]; first.append((len(b), x)); b += ts
     where = {y + k: a[x + k][1] for x, y, n in difflib.SequenceMatcher(None, [t for t, _ in a], b, autojunk=False).get_matching_blocks() for k in range(n)}
     late = [x - where[i] for i, x in first if i in where]; same = len(where) / max(1, len(b))

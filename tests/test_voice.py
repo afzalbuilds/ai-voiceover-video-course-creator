@@ -10,9 +10,11 @@ import json
 import math
 import os
 import re
+import subprocess
 import sys
 import tempfile
 import threading
+import time
 import types
 import unittest
 from contextlib import redirect_stdout
@@ -26,6 +28,7 @@ import listen
 import providers
 import script
 import takes
+import talk
 import timing
 import voice
 import wav
@@ -408,6 +411,27 @@ class Listening(unittest.TestCase):
             with there(), system('win32'), mock.patch.object(listen.sysconfig, 'get_path', lambda x: d + '/none'): self.assertEqual(listen.how(), 'python -m pip install faster-whisper')
 
 
+class Talk(unittest.TestCase):
+    """An agent reads the programs through a pipe."""
+    def start(self, code): return subprocess.Popen([sys.executable, '-c', 'import sys, time, talk; talk.set_up()\n' + code], stdout=subprocess.PIPE, cwd=Path(talk.__file__).parent, env={**os.environ, 'PYTHONDONTWRITEBYTECODE': '1'})
+
+    def test_every_line_comes_at_once(self):
+        began = time.monotonic(); p = self.start("print('Grüße', '天'); time.sleep(30)")
+        try: self.assertEqual(p.stdout.readline().decode('utf-8').strip(), 'Grüße 天'); self.assertLess(time.monotonic() - began, 20)
+        finally: p.kill(); p.stdout.close(); p.wait()
+
+    def test_a_reader_who_goes_away_stops_nothing(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = self.start(f"for i in range(9000): print('line', i)\nopen({str(Path(d) / 'done')!r}, 'w').close(); print('end')"); p.stdout.readline(); p.stdout.close(); self.assertEqual(p.wait(60), 0); self.assertTrue((Path(d) / 'done').is_file())
+
+    def test_a_long_job_says_how_long(self):
+        now = [0.0]
+        with mock.patch.object(talk.time, 'monotonic', lambda: now[0]), mock.patch.object(sys, 'stderr', io.StringIO()), redirect_stdout(io.StringIO()) as out:
+            step = talk.progress(100, 'pictures taken')
+            for i in range(1, 101): now[0] += 3; step(i)
+        lines = out.getvalue().splitlines(); self.assertEqual(lines[0], '  7 of 100 pictures taken, about 5 min left'); self.assertEqual(len(lines), 14); self.assertRegex(lines[-1], r'^  98 of 100 pictures taken, about 6 s left$')
+
+
 class WholeRun(unittest.TestCase):
     """A script becomes a narration, with a stand-in voice that beeps for every letter."""
 
@@ -451,6 +475,34 @@ class WholeRun(unittest.TestCase):
             with mock.patch.object(listen, '_faster', lambda files, *a: [{'text': said[json.loads(Path(x).with_suffix('.json').read_text(encoding='utf-8'))['spoken']], 'words': []} for x in files]): self.assertEqual(run('speak', f), 0)
             self.assertIn('2 older take(s) were never checked', out.getvalue()); self.assertEqual([x['wrong'] for x in notes()], [0, 0]); self.assertEqual(len(Beep.asked), 2)
 
+    def test_a_slow_recognizer_goes_on_where_it_was_stopped(self):
+        """An agent may stop a command after two minutes. What was heard until then is kept, and the wait has a reason and a length."""
+        class Beep(providers.Provider):
+            name, default_model, default_voice = 'beep', 'm', 'v'
+            def dialect(self, model): return dialects.Gemini()
+            def speak(self, p, voice, model, before='', after=''): return providers.Take(tone(1.4), 24000, None, 0)
+            def price(self, model, letters, seconds): return 0
+        words = 'One two three four five.'; now, heard = [0.0], []
+
+        def slow(files, *a):
+            if len(heard) == 3: raise KeyboardInterrupt
+            now[0] += 45 * len(files); heard.extend(files); return [{'text': words, 'words': []} for _ in files]
+        with tempfile.TemporaryDirectory() as d, mock.patch.object(providers, 'get', lambda name, settings=None: Beep(settings)), mock.patch.object(listen, 'engine', lambda: 'whisper.cpp'), mock.patch.object(listen, '_cpp', slow), mock.patch.object(listen, 'model_file', lambda: Path(listen.MODEL)), mock.patch.object(talk.time, 'monotonic', lambda: now[0]):
+            f = Path(d) / 'script.md'; f.write_text('---\nprovider: beep\n---\n## A\n' + '\n\n'.join(f'[{x}] {words}' for x in ('calm', 'happy', 'sad', 'warm', 'slow', 'proud')), encoding='utf-8'); out = io.StringIO(); known = lambda: sum('heard' in json.loads(x.read_text(encoding='utf-8')) for x in (Path(d) / 'takes').glob('*/1.json'))
+
+            def run():
+                with mock.patch.object(sys, 'argv', ['voice.py', 'speak', str(f)]), redirect_stdout(out): return voice.main()
+            with self.assertRaises(SystemExit): run()
+            self.assertEqual(known(), 3); text = out.getvalue(); self.assertIn('needs 45 s to listen to one piece, so 6 take about 4 min', text); self.assertIn(listen.SMALL, text); self.assertIn('2 of 6 takes heard, about 3 min left', text)
+            heard.append(None); self.assertEqual(run(), 0); self.assertEqual((known(), len(heard)), (6, 7)); self.assertIn('3 older take(s) were never checked', out.getvalue())
+
+    def test_a_fast_recognizer_gets_everything_in_a_few_portions(self):
+        sizes, now = [], [0.0]
+
+        def quick(files, *a): now[0] += 1 + .4 * len(files); sizes.append(len(files)); return [{'text': str(f), 'words': []} for f in files]
+        with mock.patch.object(listen, 'hear', quick), mock.patch.object(talk.time, 'monotonic', lambda: now[0]), redirect_stdout(io.StringIO()) as out: r = [x for part in listen.in_portions(list(range(60))) for x in part]
+        self.assertEqual(r, [(i, {'text': str(i), 'words': []}) for i in range(60)]); self.assertLessEqual(len(sizes), 4); self.assertNotIn('This computer', out.getvalue())
+
     def test_faster_whisper_gets_the_sound_and_not_the_file(self):
         """Its own reader does not work with new versions of the package "av"."""
         class Row(list):
@@ -463,9 +515,10 @@ class WholeRun(unittest.TestCase):
                 if local_files_only: raise OSError('not in the cache')
             def transcribe(self, sound, **k): got.append(sound); return [types.SimpleNamespace(text=' Hello there.', words=[types.SimpleNamespace(word=' Hello', start=.1, end=.4), types.SimpleNamespace(word=' there.', start=.5, end=.9)])], None
         with tempfile.TemporaryDirectory() as d, mock.patch.dict(sys.modules, {'faster_whisper': types.SimpleNamespace(WhisperModel=Model), 'numpy': types.SimpleNamespace(frombuffer=lambda a, dtype: Row(a), int16='h', float32='f')}), mock.patch.object(listen, 'engine', lambda: 'faster-whisper'):
-            f = Path(d) / 'a.wav'; wav.write(f, tone(1), 24000); out = io.StringIO()
-            with redirect_stdout(out): r = listen.hear([f])[0]
-        self.assertIn('happens only once', out.getvalue())
+            f = Path(d) / 'a.wav'; wav.write(f, tone(1), 24000); out = io.StringIO(); listen._model.cache_clear()
+            with redirect_stdout(out): r = listen.hear([f])[0]; listen.hear([f])
+            listen._model.cache_clear()
+        self.assertEqual(out.getvalue().count('happens only once'), 1)
         self.assertEqual((r['text'], [w[0] for w in r['words']]), ('Hello there.', ['Hello', 'there.'])); self.assertEqual(len(got[0]), 16000); self.assertLessEqual(max(got[0]), 1); self.assertGreater(max(got[0]), .01)
 
     def test_a_translation_fits_the_finished_video(self):
@@ -534,7 +587,7 @@ class OwnRecording(unittest.TestCase):
         d = Path(tempfile.mkdtemp()); (d / 'script.md').write_text(self.TEXT.replace('first command.', 'first command.\n\n[pause 2]'), encoding='utf-8'); said = ['Welcome back to the course.', 'Today we', 'Today we build a small web server.', 'Open the terminal again. That was all.', 'Open the terminal and type the first command.']; rate = 48000
         def beeps(name, texts): a = array.array('h', wav.quiet(rate, .5, -60)); [a.extend(x) for t in texts for x in (tone(len(t.split()) * .3, rate), wav.quiet(rate, .9, -60))]; wav.write(d / name, a, rate)
         beeps('a.wav', said[:4]); beeps('b.wav', said[4:])
-        def hear(files, language='en', names=None): self.assertEqual(len(files), len(said)); return [{'text': t, 'words': [(w, .12 + k * .3, .12 + k * .3 + .28) for k, w in enumerate(t.split())]} for t in said]
+        def hear(files, language='en', names=None): return [{'text': t, 'words': [(w, .12 + k * .3, .12 + k * .3 + .28) for k, w in enumerate(t.split())]} for t in (said[int(Path(f).stem)] for f in files)]
         with mock.patch.object(listen, 'hear', hear), mock.patch.object(listen, 'engine', lambda: 'x'), mock.patch.object(sys, 'argv', ['voice.py', 'use', str(d), str(d / 'a.wav'), str(d / 'b.wav')]), redirect_stdout(io.StringIO()) as out: voice.main()
         r = json.loads((d / 'build' / 'narration.json').read_text(encoding='utf-8')); x = [s for scene in r['scenes'] for s in scene['steps']]; self.assertEqual([[w[0] for w in s['words']] for s in x], [t.split() for t in ('Welcome back to the course. Today we build a small web server.', 'Open the terminal and type the first command.', 'Open the terminal again. That was all.')])
         self.assertIn('1 sentence(s) were said more than once', out.getvalue()); self.assertGreater(x[2]['start'] - x[1]['end'], 2.5); self.assertLess(x[1]['start'] - x[0]['end'], 1.2); self.assertEqual(r['problems'], [])

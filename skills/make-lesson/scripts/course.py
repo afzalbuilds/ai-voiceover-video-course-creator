@@ -34,11 +34,11 @@ import files
 import footage
 import privacy
 import voice
+import talk
 import wav
 from deck import Lesson
 
-for stream in (sys.stdout, sys.stderr):
-    if hasattr(stream, 'reconfigure'): stream.reconfigure(encoding='utf-8', errors='replace')
+talk.set_up()
 
 SKIP = {'build', 'takes', 'footage', 'run', 'demos', 'materials', 'node_modules'}
 TAKEN = SKIP | {'con', 'prn', 'aux', 'nul'}                       # Windows does not allow the last four

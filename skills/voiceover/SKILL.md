@@ -7,7 +7,7 @@ description: Turns a script into finished narration with AI voices (ElevenLabs, 
 
 Makes narration that people can listen to for an hour. The script file says what is spoken and how, `scripts/voice.py` does the rest: it translates the directions for the chosen service, orders the takes, listens to them, repeats what went wrong, joins everything at one loudness and writes down when each word is spoken.
 
-`voice.py` needs Python 3.9 or newer and ffmpeg 5.1 or newer. A speech recogniser (whisper.cpp or faster-whisper) is optional, but without it nobody checks the words. Commands start in the folder of this skill, and `lesson/` stands for the user's lesson folder, which lies in their project and never inside the plugin. On Windows, write `python` in place of `python3`.
+`voice.py` needs Python 3.9 or newer and ffmpeg 5.1 or newer. A speech recogniser (whisper.cpp or faster-whisper) is optional, but without it nobody checks the words. Commands start in the folder of this skill, and `lesson/` stands for the user's lesson folder, which lies in their project and never inside the plugin. On Windows, write `python` in place of `python3`. `speak` can take minutes, because it listens to every take. Run it in the background or with a long time limit. If it was stopped, run the same command again: it goes on where it was, and nothing is paid twice.
 
 ## Before the first word is paid
 

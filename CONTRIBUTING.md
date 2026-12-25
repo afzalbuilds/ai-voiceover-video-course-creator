@@ -20,6 +20,7 @@ One file for each part: `python3 tests/test_voice.py`, `test_slides.py`, `test_r
 
 - Python 3.9 and its standard library, no packages. That is why the plugin works after one command on every computer.
 - An error message says what is wrong and what to do now, in one or two sentences.
+- A job that can take longer than 20 seconds says how far it is (`talk.progress`), and saves on the way what took time or money.
 - Nothing is overwritten that cost money or work. `takes/` is never deleted. A script that writes a file asks `files.make_room` first, or uses `files.save`: what the scripts did not make themselves gets another name.
 - Temporary files have a name of their own and go away, also after a mistake.
 - Text files are read with `files.read` and written with `encoding='utf-8'`. A test looks for places that forget it.

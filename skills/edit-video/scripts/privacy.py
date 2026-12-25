@@ -21,6 +21,7 @@ from pathlib import Path
 sys.path[:0] = [str(Path(__file__).resolve().parents[2] / 'voiceover' / 'scripts')]
 import files as texts
 import footage
+import talk
 import wav
 
 KINDS = [
@@ -92,7 +93,7 @@ def ocr(files: list) -> dict:
     which = reader()
     if not which: raise SystemExit('No text recognition found. On a Mac install the command line tools ("xcode-select --install"), elsewhere tesseract ("sudo apt install tesseract-ocr", "winget install tesseract-ocr.tesseract")')
     if not files: return {}
-    workers = 1 if which == 'apple' else max(1, min(4, (os.cpu_count() or 2) // 2)); groups = [files[i::workers] for i in range(workers) if files[i::workers]]        # several of Apple's recognizers at once can block each other for ever
+    workers = 1 if which == 'apple' else max(1, min(4, (os.cpu_count() or 2) // 2)); groups = [files[i:i + 30] for i in range(0, len(files), 30)]; tell, out = talk.progress(len(files), 'pictures read'), {}      # several of Apple's recognizers at once can block each other for ever
     if which == 'apple':
         src = Path(__file__).with_name('ocr.swift'); exe = Path(tempfile.gettempdir()) / f'video-course-creator-{hashlib.sha1(src.read_bytes()).hexdigest()[:10]}'
         if not exe.is_file(): tmp = exe.with_suffix(f'.{os.getpid()}'); subprocess.run(['swiftc', '-O', str(src), '-o', str(tmp)], check=True, capture_output=True); tmp.replace(exe)
@@ -117,7 +118,9 @@ def ocr(files: list) -> dict:
                     if r['level'] == '5' and (r.get('text') or '').strip(): rows.setdefault((r['block_num'], r['par_num'], r['line_num']), []).append([r['text'], int(r['left']) / w, int(r['top']) / h, int(r['width']) / w, int(r['height']) / h])
                 out[str(f)] = list(rows.values())
             return out
-    with ThreadPoolExecutor(workers) as pool: return {k: v for d in pool.map(work, groups) for k, v in d.items()}
+    with ThreadPoolExecutor(workers) as pool:
+        for i, d in enumerate(pool.map(work, groups), 1): out.update(d); tell(min(len(files), 30 * i))
+    return out
 
 
 def in_rows(rows, own) -> list:

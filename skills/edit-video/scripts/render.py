@@ -18,6 +18,7 @@ sys.path[:0] = [str(Path(__file__).resolve().parents[2] / x / 'scripts') for x i
 import captions
 import files
 import footage
+import talk
 import wav
 from chrome import Page
 from deck import ASSETS, SLIDE
@@ -48,7 +49,7 @@ def shoot(page_file, todo, size, scale, tell):
                     except queue.Empty: break
                     for scene, t, file in part:
                         page.run(f'deck.finish({scene}, {t:.5f})'); tmp = file.with_suffix('.part'); tmp.write_bytes(page.shot('jpeg', 95)); tmp.replace(file)
-                    with lock: done[0] += len(part); tell(f'{done[0]} of {len(todo)} pictures')
+                    with lock: done[0] += len(part); tell(done[0])
                     if page.errors: raise SystemExit('The slides report a mistake: ' + page.errors[0][:300])
         except BaseException as e: bad.append(e)
     threads = [threading.Thread(target=work, daemon=True) for _ in range(workers)]
@@ -85,7 +86,7 @@ def render(lesson, out: Path, *how, **more):
 
 
 def _render(lesson, out, folder, page_file, tmp, height=1080, fps=30, burn=False, draft=False, music=None, tell=print):
-    began = time.time(); live = sys.stderr.isatty(); progress = (lambda t: print(f'\r  {t}   ', end='', file=sys.stderr, flush=True)) if live else (lambda t: None)
+    began = time.time()
     if not lesson.timed: raise SystemExit('There is no narration that fits the script yet. Run "voice.py speak" first')
     if lesson.unspoken and not draft: raise SystemExit(f'There is no recording yet for step {", ".join(dict.fromkeys(lesson.unspoken))}. "voice.py speak" orders what is missing. With --draft you get a video without it')
     if len(lesson.sections) != len(lesson.scenes): raise SystemExit(f'{len(lesson.sections)} slides for {len(lesson.scenes)} scenes. Run "slides.py check"')
@@ -107,8 +108,8 @@ def _render(lesson, out, folder, page_file, tmp, height=1080, fps=30, burn=False
         for j, k in enumerate(ks):
             f = shots / f'{k:06d}.jpg'; rows.append((f, (ks[j + 1] if j + 1 < len(ks) else n) - k))
             if not f.is_file(): todo.append((i, k / fps, f))
-    if todo: shoot(page_file, todo, (w, h), scale, progress)
-    if live: print('\r' + ' ' * 40 + '\r', end='', file=sys.stderr)
+    if todo: shoot(page_file, todo, (w, h), scale, talk.progress(len(todo), 'pictures taken'))
+    if lesson.duration > 180: tell('  All pictures are there. Now ffmpeg writes the video, which can take some minutes')
     listing = folder / 'pictures.txt'; line = lambda f: files.listed(f, pattern_type='none', framerate=fps); listing.write_text('ffconcat version 1.0\n' + ''.join(f'{line(f)}duration {k / fps:.6f}\n' for f, k in rows) + line(rows[-1][0]), encoding='utf-8')
     voice = sound(lesson, folder)
     if music:

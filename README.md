@@ -201,8 +201,8 @@ In December 2026, on a Mac with an M1 Pro and on the test machines of GitHub:
 - **Voices, with a stand-in.** The direct connections to ElevenLabs, Fish Audio, MiniMax, Cartesia, HeyGen, Inworld, Azure and to servers that work like OpenAI, and the command that makes a clone. Nobody has tried these with the real service yet.
 - **Whole lessons.** The DNS lesson above, with a cloned voice, from the script to the checked video. Smaller samples in German, Hebrew, Thai, Chinese and Arabic.
 - **A new user.** A fresh AI agent got only this plugin and one sentence. It made a finished video about `git stash` in under four minutes. What it stumbled over is repaired.
-- **The first steps above.** On new machines with Ubuntu and Windows, and in a new copy on the Mac: from the free voice to the captions, the privacy search, the PDF, the PowerPoint file and the thumbnails.
-- **Automatic tests.** There are 151. They run after every change on Ubuntu, Debian, Windows and macOS, with Python 3.9 to 3.15 and ffmpeg 5.1 to 9.1.
+- **The first steps above.** On new machines with Ubuntu, Windows and macOS: from the free voice to the captions, the privacy search, the PDF, the PowerPoint file and the thumbnails.
+- **Automatic tests.** There are 156. They run after every change on Ubuntu, Debian, Windows and macOS, with Python 3.9 to 3.15 and ffmpeg 5.1 to 9.1.
 
 Not tried yet: a SCORM package inside a real Moodle, and the installation in the other apps.
 

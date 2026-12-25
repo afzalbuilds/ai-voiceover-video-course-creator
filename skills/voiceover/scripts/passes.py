@@ -117,7 +117,7 @@ def listen_to(a, rate, language) -> tuple:
     with tempfile.TemporaryDirectory() as tmp:
         files = []
         for i, (x, y) in enumerate(ps): f = Path(tmp) / f'{i}.wav'; wav.write(f, a[int(max(0, x - .12) * rate):int((y + .12) * rate)], rate); files.append(f)
-        for i, r in enumerate(listen.hear(files, language)):
+        for i, r in (x for part in listen.in_portions(files, language, 'pieces heard') for x in part):
             x, y = ps[i]; w = [(t, max(x, s + max(0, x - .12)), min(y, max(s + .02, e) + max(0, x - .12))) for t, s, e in r['words'] if key(t)]
             for k, (t, s, e) in enumerate(w): words.append((t, x if k == 0 else s, y if k == len(w) - 1 else e, i))
     return ps, words

@@ -14,18 +14,24 @@ import subprocess
 import sys
 import sysconfig
 import tempfile
+import time
+from functools import lru_cache
 from pathlib import Path
 
+import talk
 import wav
 
 PRESETS = {'tiny', 'tiny.en', 'base', 'base.en', 'small', 'small.en', 'medium', 'medium.en', 'large.v1', 'large.v2', 'large.v3', 'large.v3.turbo'}
 PLACES = ['~/whisper-models', '~/.cache/whisper.cpp', '~/.cache/whisper-cpp', '~/whisper.cpp/models', '~/models', './models', '/opt/homebrew/share/whisper-cpp', '/usr/local/share/whisper-cpp', '/usr/share/whisper.cpp-models']
-MODEL = 'ggml-large-v3-turbo-q5_0.bin'
+MODEL, SMALL = 'ggml-large-v3-turbo-q5_0.bin', 'ggml-small-q5_1.bin'
+
+
+def get(model: str) -> str: return f'curl -L --create-dirs -o ~/whisper-models/{model} https://huggingface.co/ggerganov/whisper.cpp/resolve/main/{model}'
 
 
 def how() -> str:
     """The shortest way to a recognizer on this computer."""
-    model = f'curl -L --create-dirs -o ~/whisper-models/{MODEL} https://huggingface.co/ggerganov/whisper.cpp/resolve/main/{MODEL}'
+    model = get(MODEL)
     if shutil.which('whisper-cli'): return 'whisper.cpp is here, only its model is missing (574 MB): ' + model
     if sys.platform == 'darwin': return 'brew install whisper-cpp, and then its model (574 MB): ' + model
     if sys.prefix == sys.base_prefix and (Path(sysconfig.get_path('stdlib')) / 'EXTERNALLY-MANAGED').is_file():       # most Linux systems do not let pip into their own Python
@@ -72,6 +78,17 @@ def hear(files: list, language: str = 'en', names=None) -> list:
         except Exception as e: raise SystemExit(f'The speech recognizer {which} does not work here: {type(e).__name__}: {e}') from None      # it is a program of others, and changes without us
 
 
+def in_portions(files: list, language: str = 'en', what='takes heard'):
+    """Like hear, but gives [(number of the file, result)] in portions of about 20 seconds of work, so that you can save them. A slow computer or a stopped program then goes on where it was."""
+    done, size, began, tell = 0, 1, time.monotonic(), talk.progress(len(files), what)
+    while done < len(files):
+        yield list(enumerate(hear(files[done:done + size], language), done)); first = not done; done = min(len(files), done + size)
+        each = (time.monotonic() - began) / done; size = max(1, min(40, round(20 / max(each, .01)))); tell(done)
+        if first and each > 12 and done < len(files):
+            print(f'  This computer needs {each:.0f} s to listen to one piece, so {len(files)} take about {talk.span(each * len(files))}. You can stop me and start again, what I heard is kept', flush=True)
+            if engine() == 'whisper.cpp' and 'large' in model_file().name: print(f'  A smaller model is much faster, but it makes more mistakes: {get(SMALL)}, and then set WHISPER_MODEL=~/whisper-models/{SMALL}', flush=True)
+
+
 def _small(f, to, *more):
     """One channel with 16 kHz, as the recognizers want it."""
     if subprocess.run([wav.ffmpeg(), '-v', 'error', '-y', '-i', str(f), *more, '-ar', '16000', '-ac', '1', str(to)], stderr=subprocess.DEVNULL).returncode: raise SystemExit(f'{f} has no sound that I can read')
@@ -109,12 +126,17 @@ def _read_cpp(data):
     return {'text': re.sub(r'\s+', ' ', text).strip(), 'words': words}
 
 
+@lru_cache(maxsize=1)
+def _model(name):
+    from faster_whisper import WhisperModel
+    load = lambda here: WhisperModel(name, device='auto', compute_type='auto', local_files_only=here)
+    try: return load(True)                                                    # asks no server when the model is on this computer
+    except Exception: print(f'  faster-whisper loads its model "{name}" now. This happens only once, and can take some minutes', flush=True); return load(False)
+
+
 def _faster(files, language, tmp, hint=''):
     import numpy                                                              # comes with faster-whisper
-    from faster_whisper import WhisperModel
-    name = os.environ.get('WHISPER_MODEL', 'small'); load = lambda here: WhisperModel(name, device='auto', compute_type='auto', local_files_only=here); out = []
-    try: model = load(True)                                                   # asks no server when the model is on this computer
-    except Exception: print(f'  faster-whisper loads its model "{name}" now. This happens only once, and can take some minutes', flush=True); model = load(False)
+    model, out = _model(os.environ.get('WHISPER_MODEL', 'small')), []
     for i, f in enumerate(files):                                             # it gets the sound and not the file: its own reader fails with new versions of the package "av"
         _small(f, tmp / f'{i}.wav'); a = numpy.frombuffer(wav.read(tmp / f'{i}.wav')[0], dtype=numpy.int16).astype(numpy.float32) / 32768
         parts, _ = model.transcribe(a, language=language, word_timestamps=True, initial_prompt=hint or None); parts = list(parts)

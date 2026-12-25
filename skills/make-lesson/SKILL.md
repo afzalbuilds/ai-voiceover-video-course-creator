@@ -7,7 +7,7 @@ description: Makes a complete technical video or a whole course from an idea, an
 
 This is the way through the other skills. Each step names the skill with the details: read it when you get there, not before.
 
-Commands start in the folder of this skill, and `lesson/` stands for the path of the lesson folder. On Windows, write `python` in place of `python3`. Make that folder where the user works, in their project or in a new folder beside it, never inside the plugin: an update of the plugin would delete it.
+Commands start in the folder of this skill, and `lesson/` stands for the path of the lesson folder. On Windows, write `python` in place of `python3`. Speaking, rendering and searching a video take minutes, on a slow computer longer, and say how far they are. Run them in the background or with a long time limit. If one was stopped, run the same command again: finished takes, checks and pictures are kept, and nothing is paid twice. Make that folder where the user works, in their project or in a new folder beside it, never inside the plugin: an update of the plugin would delete it.
 
 ## First: is everything here?
 
