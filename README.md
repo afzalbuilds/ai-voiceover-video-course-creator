@@ -198,7 +198,7 @@ Yes. `voice.py use` cuts a raw recording to the script. PowerPoint slides go int
 In December 2026, on a Mac with an M1 Pro and on the test machines of GitHub:
 
 - **Voices, live.** Gemini directly: speech, a cloned voice, a batch. Through OpenRouter, one line each with nine models: Gemini 3.8 Flash TTS, ElevenLabs v4, HeyGen Voice 1 Turbo, Fish S3 Pro, MiniMax 2.8 Turbo, Inworld TTS 2, Qwen Audio 3.1 TTS Plus, Voxtral Mini TTS and Kokoro. The speech recognizer understood every line correctly.
-- **Voices, with a stand-in.** The direct connections to ElevenLabs, Fish Audio, MiniMax, Cartesia, HeyGen, Inworld and Azure, and the command that makes a clone. Nobody has tried these with a real account yet.
+- **Voices, with a stand-in.** The direct connections to ElevenLabs, Fish Audio, MiniMax, Cartesia, HeyGen, Inworld, Azure and to servers that work like OpenAI, and the command that makes a clone. Nobody has tried these with the real service yet.
 - **Whole lessons.** The DNS lesson above, with a cloned voice, from the script to the checked video. Smaller samples in German, Hebrew, Thai, Chinese and Arabic.
 - **A new user.** A fresh AI agent got only this plugin and one sentence. It made a finished video about `git stash` in under four minutes. What it stumbled over is repaired.
 - **The first steps above.** On new machines with Ubuntu and Windows, and in a new copy on the Mac: from the free voice to the captions, the privacy search, the PDF, the PowerPoint file and the thumbnails.

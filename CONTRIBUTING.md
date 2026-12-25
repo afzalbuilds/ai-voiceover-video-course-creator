@@ -71,7 +71,7 @@ Then:
 2. If the service has tags for emotions or pauses, write a dialect in `dialects.py`. The dialects there show the four usual kinds: free tags, a fixed list, one word for each request, a field beside the text.
 3. Add a test in `tests/test_voice.py` with an answer as in the official documentation. The tests of the other services show how.
 4. Write a page in `skills/voiceover/references/`: models, prices, limits, one request that works, the tags, cloning, traps, sources. Add a line to `choose-a-voice.md` and to the table in the README.
-5. Say honestly what you tried: `tested = 'live'` only if a real answer was heard.
+5. Say what you really tried: `tested = 'live'` only if a real answer was heard.
 
 Busy servers, wrong keys and broken lines are handled in `web.py`. The key never appears in a message. If a service counts letters in its own way for the bill, for example without the tags, say so in `size(text, model)`, so that the estimate is right.
 

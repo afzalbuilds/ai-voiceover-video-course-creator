@@ -1,7 +1,12 @@
 name: first lesson
 # What the README promises to a new user: the example lesson with the free voice of the computer, and all optional programs.
-# Started by hand, because it loads large models.
-on: workflow_dispatch
+# Started by hand, because it loads large models. For one system only: gh workflow run first-lesson.yml -f systems='["macos-15"]'
+on:
+  workflow_dispatch:
+    inputs:
+      systems:
+        description: The machines, as a JSON list
+        default: '["ubuntu-latest", "windows-latest", "macos-latest"]'
 permissions:
   contents: read
 jobs:
@@ -9,7 +14,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, windows-latest, macos-latest]
+        os: ${{ fromJSON(inputs.systems) }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     defaults:
