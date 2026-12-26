@@ -109,6 +109,13 @@ class Privacy(unittest.TestCase):
                      'WiFi.begin on AA:BB:CC:DD:EE:FF', 'dst ff:ff:ff:ff:ff:ff', 'mac de:ad:be:ef:fe:ed', '01:00:5e:7f:ff:fa', '26-12-26-10-42-17.mkv', '10/10-12:11:43.123456 alert', '2026:12:26 10:42:17', '2001:db8::17', '2606:4700:4700::1111', 'fe80::1', '::1', 'std::dec::fed', '16:27:ac:a5:76:28:2d:36:63:1b:56:4d:eb:df:a6:48'):
             self.assertEqual(privacy.find(text), [], text)
 
+    def test_a_line_that_text_recognition_has_torn_apart(self):
+        """tesseract gives "5c:" and "cf:7f:..." as two lines at the same height. Columns with space between them stay apart."""
+        def piece(text, left, top=.4): return [[text, left, top, .01 * len(text), .02]]
+        torn = [piece('MAC', .02), piece('cf:7f:' + '1a:9b:d2', .19, .401), piece('Address:', .06), piece('5c:', .15, .402), piece('5c:cf:7f', .16, .43)]
+        hits = privacy.in_rows(torn, []); self.assertEqual([k for k, _ in hits], ['hardware address']); l, t, w, h = hits[0][1]; self.assertAlmostEqual(l, .15); self.assertAlmostEqual(l + w, .33); self.assertLess(h, .03)
+        self.assertEqual(privacy.in_rows([piece('5425 2334', .1), piece('3010 ' + '9903', .5)], []), []); self.assertEqual(privacy.in_rows([piece('5c:cf:7f:', .1), piece('1a:9b:d2', .19, .43)], []), []); self.assertEqual(torn[0], piece('MAC', .02))
+
     def test_own_words_even_when_letters_are_mixed_up(self):
         self.assertTrue(privacy.find('Host: b1ue-0cean-5', ['Blue-Ocean-S'])); self.assertFalse(privacy.find('a blue car', ['Blue-Ocean-S']))
 

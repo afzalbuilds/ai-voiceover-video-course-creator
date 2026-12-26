@@ -131,10 +131,21 @@ def ocr(files: list) -> dict:
     return out
 
 
+def joined(rows) -> list:
+    """Text recognition tears some lines into pieces, and half an address looks like nothing. Pieces at the same height with less than three letters between them become one line again."""
+    out = []
+    for row in sorted((r for r in rows if r), key=lambda r: r[0][1]):
+        _, left, top, _, high = row[0]; letter = sum(w[3] for w in row) / max(1, sum(len(w[0]) for w in row))
+        before = next((o for o in out if abs(o[-1][2] + o[-1][4] / 2 - top - high / 2) < max(high, o[-1][4]) / 2 and -letter < left - o[-1][1] - o[-1][3] < 3 * letter), None)
+        if before: before.extend(row)
+        else: out.append(list(row))
+    return out
+
+
 def in_rows(rows, own) -> list:
     """[(kind, [left, top, width, height])]"""
     out = []
-    for row in rows:
+    for row in joined(rows):
         text, spans = '', []
         for w in row: word = whole(w[0]); spans.append((len(text), len(text) + len(word), w)); text += word + ' '
         for kind, a, b in find(text, own):

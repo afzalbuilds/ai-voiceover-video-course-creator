@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.1.1 (2026-12-26)
+
+- `scan` puts a line together again when tesseract reads it in pieces. In a real recording it missed one of four hardware addresses, because "5c:" and the rest came as two lines.
+
 ## 1.1.0 (2026-12-26)
 
 What we learned while making and uploading a course with 70 lessons.
