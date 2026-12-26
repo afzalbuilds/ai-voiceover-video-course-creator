@@ -20,6 +20,7 @@ At normal speed, with sound, better on a phone than on your large screen. Do not
 - [ ] The promise of the first 30 seconds is kept.
 - [ ] A person who does not know the subject can follow. Every new word is explained when it comes.
 - [ ] Every command and every number is right, and was tested today.
+- [ ] The picture proves the sentence. Where the voice says "it works" or "it is blocked", read what the terminal really says.
 - [ ] Nothing is said that will be wrong in three months, without a date to it.
 - [ ] It stops when it is over.
 
@@ -28,7 +29,9 @@ At normal speed, with sound, better on a phone than on your large screen. Do not
 - [ ] Everything can be read on the phone.
 - [ ] What is said and what is shown belong together, at every moment.
 - [ ] No jump, no flicker, no wrong cut.
-- [ ] Nothing private: keys, names, addresses, notifications, tabs.
+- [ ] Every mark and frame sits on the right thing, when it appears and when it goes.
+- [ ] Nothing private: keys, names, addresses, notifications, tabs, the bookmarks bar. Also in the first second of every recording.
+- [ ] What is covered is small enough: the demo can still be understood.
 
 **Sound**
 
@@ -62,5 +65,7 @@ At normal speed, with sound, better on a phone than on your large screen. Do not
 
 - [ ] All lessons have the same loudness, size, theme and voice.
 - [ ] File names begin with their number.
+- [ ] A correction in one lesson was also made in the other lessons, the quizzes, the goals and the description that say the same.
+- [ ] The sentence "in the next lesson" fits the order, also after lessons were added or moved.
 - [ ] Every link and every file that is mentioned exists.
 - [ ] Somebody who does not know the course has worked through the first section, while you kept quiet and watched.

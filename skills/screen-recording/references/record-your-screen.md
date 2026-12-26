@@ -6,14 +6,15 @@ Contents: [prepare](#prepare) · [settings](#settings) · [which program](#which
 
 Ten minutes that save an hour:
 
-- [ ] **A separate user account or browser profile** for recordings: no bookmarks, no history, no signed-in accounts, a plain background.
+- [ ] **A separate user account or browser profile** for recordings: no bookmarks, no history, no signed-in accounts, a plain background. At least hide the bookmarks bar (`Ctrl Shift B`, on a Mac `Command Shift B`): it is in every picture of the browser, and text recognition often misses it.
 - [ ] Notifications off (macOS: Focus. Windows: Do not disturb). Chat, mail and calendar closed.
 - [ ] Desktop empty, dock or taskbar hidden, clock hidden if the date should not show.
 - [ ] **Large letters.** Terminal and editor 20 to 24 points, browser 150 percent. 80 to 100 characters fit into one line, no more.
 - [ ] The window of the program fills the recorded area. Side bars, mini map and tool bars that you do not need are closed.
 - [ ] Editor: suggestions of assistants off, unless they are the subject. They distract and give away the answer.
-- [ ] Terminal: short prompt without your name and computer (`PS1='$ '`), empty history on the screen.
+- [ ] Terminal: short prompt without your name and computer (`PS1='$ '`), empty history on the screen, **background not transparent**. In our recordings with Kali Linux it was, and the window behind it shone through.
 - [ ] Commands and texts ready in a file, for copying.
+- [ ] Lessons about networks, routers or devices: a separate router or a guest network with an invented name and password. Hiding a home network afterwards is slow work, see [a home network on the screen](../../edit-video/references/privacy.md#a-home-network-on-the-screen).
 - [ ] Test data, a test account. No real customers, no keys. If a key has to be seen, make one that you delete right after the recording.
 - [ ] One test of ten seconds, and really watch it, with sound.
 

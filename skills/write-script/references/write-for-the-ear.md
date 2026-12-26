@@ -9,7 +9,7 @@ A reader can stop, go back and skip. A listener cannot. Everything below follows
 - **One thought in each sentence.** If you need a comma and a "which", make two sentences.
 - **Up to 20 words.** Mix them: a long one, then a short one. Three long ones in a row sound like a manual.
 - **The important word at the end.** The voice falls there, and a pause follows. "The file is gone" works better than "Gone is what the file is".
-- **"You" and "we".** Studies on teaching videos prefer a conversational tone to a formal one. Contractions are fine: "that's", "don't".
+- **"You" and "we".** Studies on teaching videos prefer a conversational tone to a formal one. Contractions are fine: "that's", "don't". One exception: where the sentence turns into its opposite without the "not", write "do not" and "cannot". In our course the AI voice blurred "can't" and "never" in some sentences, and the meaning was gone.
 - **Do, not "it can be done".** "Open the file", not "The file can be opened".
 - **Say the noun again.** "It" and "this" are clear on paper. By ear, after two sentences, nobody knows what "it" is.
 - **Signals.** "There are two ways. The first ..." The listener now knows how much is coming.

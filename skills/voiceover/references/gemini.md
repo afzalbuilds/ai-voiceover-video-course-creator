@@ -102,7 +102,7 @@ This calls `POST /v1beta/voices` with `"type": "replicated"` and returns `voice_
 
 ## Batch: half the price and no daily limit
 
-A new paid project has a low daily request limit (10 a minute and 100 a day in our Tier 1 project; look at your own in AI Studio). Batch orders do not count against it. Google's target is an answer within 24 hours, so order in the evening and do not wait for it.
+A new paid project has a low daily request limit (10 a minute and 100 a day in our Tier 1 project; look at your own in AI Studio). When the day is used up, the answer is 429 and names the time to wait, once almost 11 hours for us. Count the lessons before you start, and make slides and recordings while you wait. Batch orders do not count against it. Google's target is an answer within 24 hours, so order in the evening and do not wait for it.
 
 ```bash
 python3 scripts/voice.py speak lesson/ --provider gemini --batch

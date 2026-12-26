@@ -40,6 +40,8 @@ The rules below come from a well-known review of guidelines for test questions, 
 | "What is the default port of PostgreSQL? 5432, 80, 443, banana" | "Your program says 'connection refused' on port 5432. What do you check first?" |
 | "Docker is: a) a tool b) great c) all of the above" | (delete it) |
 
+**Did an AI write the questions?** Then a person reads every one of them before students do: the question, the right answer and the reasons. Udemy asks for that too. After the upload compare them once more with your file, a wrong tick in a form is quickly made.
+
 A form that works for every platform:
 
 ```markdown

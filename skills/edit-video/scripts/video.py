@@ -4,7 +4,7 @@
     video.py render lesson/              build/lesson.mp4 with captions, chapters and transcript, checked at the end
     video.py short lesson/ --scenes 5    an upright video of one or more scenes, with captions in the picture
     video.py sheet recording.mov         one picture with all moments and their times, for choosing the cuts
-    video.py scan recording.mov          e-mail addresses, keys, IP addresses and your own words in the picture
+    video.py scan recording.mov          e-mail, IP and hardware addresses, keys and your own words in the picture
     video.py tighten recording.mov       shorter pauses, in picture and sound
     video.py sound talk.mp4 --clean      less noise, even loudness. --music puts a song under the voice
     video.py captions talk.mp4           captions from the speech. Also converts, shifts and checks .srt and .vtt
@@ -121,7 +121,7 @@ def cmd_scan(args):
         for kind, a, b, box in hits: print(f'  FIX   {captions.clock(a)} to {captions.clock(b)}: {kind} at {box[0]:.0%} from the left, {box[1]:.0%} from the top')
         if hits: print('\nTo cover them, add this to the recording in footage.json, or run this again with --cover:\n"hide": ' + json.dumps(privacy.masks(hits, end, args.every)))
         if hits and args.cover: out = beside(f, '-covered.mp4', args.out); cover(f, privacy.masks(hits, end, args.every), out); print(f'\n{out}: covered. Scan it again, and look at it yourself')
-    print(f'{f}: ' + (f'{len(hits)} finds' if hits else 'nothing found' + (' in the files that I can read' if unread else '')) + f'. Looked for keys, passwords, e-mail and IP addresses, phone and card numbers{own_note}'); return 1 if hits else 0
+    print(f'{f}: ' + (f'{len(hits)} finds' if hits else 'nothing found' + (' in the files that I can read' if unread else '')) + f'. Looked for keys, passwords, e-mail, IP and hardware addresses, phone and card numbers{own_note}'); return 1 if hits else 0
 
 
 def cover(src, hide, out):

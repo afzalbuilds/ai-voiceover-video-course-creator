@@ -44,6 +44,7 @@ The recogniser runs on your computer (whisper.cpp, faster-whisper or OpenAI's wh
 
 | You hear | Cause | Do |
 |---|---|---|
+| Half a word at the start or end of a piece, in files that you cut yourself | cut at the word times of a recogniser. They are not exact enough: in our first try 411 of 902 cuts went through a word | look for the quietest place between the two words, and cut there. Keep the whole take, then you can cut again without paying |
 | Click between two pieces | a hard cut | `voice.py` fades each piece by 10 milliseconds. If you joined the files elsewhere, do the same |
 | Absolute silence between sentences | digital zero sounds like a broken connection | a quiet room tone is laid under the pauses |
 | Sharp S sounds | typical for some clones | record the sample a hand width off to the side of the microphone, not straight into it |

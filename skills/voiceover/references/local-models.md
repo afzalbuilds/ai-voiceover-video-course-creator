@@ -56,6 +56,8 @@ On a Mac with an Apple chip, [mlx-audio](https://github.com/Blaizzy/mlx-audio) r
 
 For a timing draft you need no model at all: `--provider system` uses the voice that is built into macOS, Windows or Linux (`espeak-ng`). It costs nothing and is good enough to build the slides against. Before you publish it, read the licence of your system: it may allow these voices for private use only.
 
+**Only one model at a time on a small graphics card.** Two programs that each loaded a voice model on a card with 4 GB did not end with an error message: the driver hung, and the computer had to be restarted, because the same card drives the screen. Let the programs wait for each other, and do not render on the card at the same time. If the driver reports an error, stop and do not try again.
+
 ## Clone with VoxCPM2 (Python)
 
 ```python

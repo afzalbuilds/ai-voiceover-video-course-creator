@@ -99,11 +99,14 @@ class Captions(unittest.TestCase):
 class Privacy(unittest.TestCase):
     def test_finds(self):
         for kind, text in (('API key or token', 'key = ' + 'sk-' + 'proj-' + 'a1B2c3D4' * 3), ('API key or token', 'gh' + 'p_' + 'A1b2C3d4' * 5), ('private key', '-----BEGIN ' + 'RSA PRIVATE KEY-----'), ('e-mail address', 'write to jane' + '@' + 'shop.io'), ('public IP address', 'ssh root at 84.23.' + '117.9 now'),
-                           ('password', 'password: hunter' + '22'), ('password', 'login --password hunter' + '22'), ('login in an address', 'mqtt://bob:pa' + 'ss1@broker'), ('card number', '5425 2334 3010' + ' 9903'), ('home folder with a name', '/Users/' + 'jane/code'), ('phone number', 'call +49 151 ' + '2345 6789')):
+                           ('password', 'password: hunter' + '22'), ('password', 'login --password hunter' + '22'), ('login in an address', 'mqtt://bob:pa' + 'ss1@broker'), ('card number', '5425 2334 3010' + ' 9903'), ('home folder with a name', '/Users/' + 'jane/code'), ('phone number', 'call +49 151 ' + '2345 6789'),
+                           ('hardware address', 'ether 5c:cf:7f:' + '1a:9b:d2 txqueuelen'), ('hardware address', 'Src: 5C-CF-7F-' + '1A-9B-D2'), ('hardware address', '5ccf.7f1a' + '.9bd2 dynamic'), ('hardware address', 'inet6 fe80::5ecf:7fff:' + 'fe1a:9bd2 prefixlen 64'), ('hardware address', '5c: cf: 7f: 1a: ' + 'Ob: d2'),
+                           ('public IP address', 'inet6 2a02:8109:9a40:' + '1b00::42 global'), ('public IP address', 'from 2a02:8109:9a40:1b00:' + '91c3:77de:20ab:4d1f to')):
             self.assertIn(kind, [k for k, _, _ in privacy.find(text)], text)
 
     def test_leaves_harmless_text_alone(self):
-        for text in ('192.168.1.20 and 10.0.0.4 and 127.0.0.1', 'version 1.2.3.4', 'password = os.environ["PW"]', 'password: your-password', 'me@example.com', '/Users/you/project', '4242 4242 4242 4242', 'sk-learn is a package', 'mosquitto_pub -p 1883', 'npm install @types/node', 'the password is not needed', 'add --password to ask for it', 'curl --token $TOKEN', 'use --token <your-token>', 'time 10:42:17, load 0.08'):
+        for text in ('192.168.1.20 and 10.0.0.4 and 127.0.0.1', 'version 1.2.3.4', 'password = os.environ["PW"]', 'password: your-password', 'me@example.com', '/Users/you/project', '4242 4242 4242 4242', 'sk-learn is a package', 'mosquitto_pub -p 1883', 'npm install @types/node', 'the password is not needed', 'add --password to ask for it', 'curl --token $TOKEN', 'use --token <your-token>', 'time 10:42:17, load 0.08',
+                     'WiFi.begin on AA:BB:CC:DD:EE:FF', 'dst ff:ff:ff:ff:ff:ff', 'mac de:ad:be:ef:fe:ed', '01:00:5e:7f:ff:fa', '26-12-26-10-42-17.mkv', '10/10-12:11:43.123456 alert', '2026:12:26 10:42:17', '2001:db8::17', '2606:4700:4700::1111', 'fe80::1', '::1', 'std::dec::fed', '16:27:ac:a5:76:28:2d:36:63:1b:56:4d:eb:df:a6:48'):
             self.assertEqual(privacy.find(text), [], text)
 
     def test_own_words_even_when_letters_are_mixed_up(self):

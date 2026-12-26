@@ -65,11 +65,13 @@ python3 scripts/video.py footage lesson/                     # prepares everythi
 python3 scripts/video.py render lesson/ --scenes 3 --draft   # one scene, to look at
 ```
 
-1. `sheet`, open the picture, and choose the times. `--from 1:00 --to 1:20 --count 20` looks closer.
+1. `sheet`, open the picture, and choose the times. `--from 1:00 --to 1:20 --count 20` looks closer. Do not take the times from a transcript: people often speak about a thing before or after it can be seen.
 2. Write the entry.
 3. `scan`, and take over the `hide` lines it prints.
-4. `footage`, and look at `build/clip-signup.png`: is the right thing shown at every step? Its times count from the start of the slide.
+4. `footage`, and look at `build/clip-signup.png`: is the right thing shown at every step? Its times count from the start of the slide. Look at the first and last second of every part closely, there the window from before can still be open. When you change `from` or `to` later, check the times of `hide` too.
 5. Render the scene as a draft. Is something cut off by the zoom?
+
+A whole course from recordings that you already have: [old-recordings.md](old-recordings.md).
 
 ## A camera
 

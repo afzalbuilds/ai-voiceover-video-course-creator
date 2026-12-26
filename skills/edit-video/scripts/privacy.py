@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import csv
 import hashlib
+import ipaddress
 import json
 import os
 import re
@@ -32,7 +33,8 @@ KINDS = [
     ('e-mail address', r'[\w.+-]+\s?@\s?(?!example\.|[\w.-]*\.(?:png|jpe?g|svg|js|css)\b|\d)[A-Za-z0-9-]+(?:\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}'),
     ('phone number', r'(?<![\w.])\+\d[\d ()/-]{7,16}\d(?![\w.])'),
     ('card number', r'(?<![\w.-])(?:\d[ -]?){13,18}\d(?![\w.-])'),
-    ('public IP address', r'(?<![\w.])\d{1,3}(?:\s?\.\s?\d{1,3}){3}(?![\w.]*\d)'),
+    ('hardware address', r'(?<![\w:.-])[\dA-Fa-fOo]{2}\s?([:-])\s?[\dA-Fa-fOo]{2}(?:\s?\1\s?[\dA-Fa-fOo]{2}){4}(?![\w:-])|(?<![\w.:])(?=[\d.]*[A-Fa-f])(?:[\dA-Fa-f]{4}\.){2}[\dA-Fa-f]{4}(?![\w.:])|(?i:(?<![\w:.])[\da-f]{1,4}(?::[\da-f]{0,4}){1,5}:[\da-f]{0,2}ff:fe[\da-f]{2}:[\da-f]{1,4}(?![\w:]))'),      # the last form: an IPv6 address that is made from it
+    ('public IP address', r'(?<![\w.])\d{1,3}(?:\s?\.\s?\d{1,3}){3}(?![\w.]*\d)|(?<![\w:.])[23][\dA-Fa-fOo]{3}(?::[\dA-Fa-fOo]{0,4}){2,7}(?![\w:])'),
     ('home folder with a name', r'(?:/Users/|/home/|[A-Z]:\\Users\\)(?!you\b|user\b|username\b|name\b|me\b|runner\b|ubuntu\b|pi\b|Shared\b|Public\b|<|\$|\.\.\.)[\w.-]{2,}'),
     ('account number', r'(?i)\b[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b'),
 ]
@@ -46,6 +48,12 @@ def luhn(t): d = [int(c) for c in t if c.isdigit()][::-1]; return sum(d[::2]) + 
 
 
 def harmless(kind: str, t: str) -> bool:
+    if kind == 'hardware address':                                  # examples, addresses for everybody, and dates with a time
+        n = re.sub(r'[^0-9a-f]', '', t.lower().replace('o', '0')); return len(n) == 12 and (len(set(n)) < 3 or n.startswith(('01005e', '3333', '00005e00', 'deadbeef')) or n in ('aabbccddeeff', '112233445566', '001122334455', '123456789abc', '0123456789ab', 'a1b2c3d4e5f6') or '-' in t and n.isdigit())
+    if kind == 'public IP address' and ':' in t:
+        try: a = ipaddress.IPv6Address(t.lower().replace('o', '0'))
+        except ValueError: return True
+        return not a.is_global or str(a).startswith('3fff:') or str(a) in ('2606:4700:4700::1111', '2606:4700:4700::1001', '2001:4860:4860::8888', '2001:4860:4860::8844', '2620:fe::fe', '2620:fe::9')
     if kind == 'public IP address':
         p = [int(x) for x in re.findall(r'\d+', t)]
         return max(p) > 255 or p[0] in (0, 10, 127) or p[0] > 223 or p[:2] in ([192, 168], [169, 254]) or p[0] == 172 and 16 <= p[1] <= 31 or p[:3] in ([192, 0, 2], [198, 51, 100], [203, 0, 113]) or p in ([1, 1, 1, 1], [1, 0, 0, 1], [8, 8, 8, 8], [8, 8, 4, 4], [9, 9, 9, 9]) or max(p) < 30

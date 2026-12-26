@@ -71,7 +71,9 @@ Do not change what works.
 | YouTube, a part has to go | Studio, Editor: cut it out. Faces and areas can be blurred there too, but saved changes cannot be undone, so keep your file |
 | YouTube, wrong in the main thing | upload anew, set the old one to "unlisted", and link to the new one in its description. A video cannot be exchanged, and the new one has another address |
 | **A password or address was visible** | **make the video private at once, change the password, then repair.** Not the other way round. Taking it offline does not make it secret again |
-| Udemy and most platforms | exchange the lesson, check picture, sound and captions a day later, and tell the students |
+| Udemy and most platforms | exchange the lesson, upload the captions again (on Udemy they go away with the old video), check picture, sound and captions a day later, and tell the students |
+
+**A mistake in the content has copies.** Search for the same claim in the other lessons, the slides, the quizzes, the description and the goals, and correct all of them on the same day.
 
 Repairing is quick here. Correct one sentence in `script.md`, then:
 

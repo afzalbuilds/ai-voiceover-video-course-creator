@@ -90,6 +90,8 @@ python3 scripts/course.py pack my-course/ -o upload/ --for udemy
 
 5. **The rest:** quizzes and exercises ([quizzes-and-materials.md](../write-script/references/quizzes-and-materials.md)), handouts (`slides.py pdf lesson/ --notes`), the course page and trailer ([course-platforms.md](../publish-video/references/course-platforms.md)).
 
+**From recordings that already exist,** an old course or a workshop: read [old-recordings.md](../edit-video/references/old-recordings.md) before the outline. It says which recordings are worth it, how to choose the clips, and what went wrong when we did it.
+
 ## Something has to be changed
 
 Find the sentence in `script.md` or the slide in `slides.html`, change it, then `course.py build lesson/` (a single lesson folder works too). Only the changed sentences are ordered again, and only the changed scenes are drawn again, so a corrected word costs cents and a minute. Never repair text in the finished video.

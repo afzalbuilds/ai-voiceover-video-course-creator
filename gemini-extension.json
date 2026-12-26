@@ -1,6 +1,6 @@
 {
   "name": "video-course-creator",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Make technical videos and online courses with an AI agent: scripts, AI voiceover with emotion for every sentence (ElevenLabs, Gemini, OpenRouter, Fish Audio, MiniMax, Cartesia, HeyGen, Inworld, Azure, local models), voice cloning, animated slides and presentations, screen demos, editing, captions, thumbnails and checks for YouTube, Udemy and your own site.",
   "contextFileName": "GEMINI.md"
 }

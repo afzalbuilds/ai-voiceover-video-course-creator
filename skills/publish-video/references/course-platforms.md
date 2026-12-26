@@ -54,6 +54,18 @@ python3 scripts/publish.py text landing.md --for udemy     # the first time it w
 
 **When you change a course that is online:** keep a copy of all lessons and captions before. Exchange lesson by lesson, and check each one a day later, also its captions. Tell the students what is new.
 
+**What we learned from an upload** (70 lessons, 16 quizzes and a practice test, December 2026, own practice):
+
+- **A free course may hold two hours of video.** The lessons above that could not be published until the course had a price. After that each of them needed its own click on "Publish".
+- **A new video deletes the captions of the old one.** Whoever exchanges a lesson uploads the `.vtt` again, then counts: as many captions as lessons?
+- **"The instructor is updating content"** stands in the view of the students for some minutes after an exchange. Wait, then play the corrected place.
+- **Load the page again** after the upload, and compare title, file and length of every lesson with your list. What the form shows before that is only what you typed.
+- **Play some lessons in the view of the students:** the first, the last, and all with screen recordings. Set the quality to 1080p yourself, the player sometimes starts lower.
+- **A practice test** can be uploaded as a CSV file. Read it and all quizzes again afterwards, on the platform.
+- **Some points in the list on the left** are only ticked when you have opened them once.
+- **If AI also wrote the quizzes,** the sentence about AI in the description names them too.
+- **When an agent uploads for you** through a browser, a caption file needs the type `text/vtt`, or Udemy only says "An error occurred". The last button, "Submit for Review", belongs to you.
+
 **What do people look for?** Udemy has "Marketplace Insights" for teachers whose course has enough good reviews. It shows demand, number of courses and typical income for a subject. Without access: look at the best courses of your subject, read their three-star reviews, and write down what people miss.
 
 ## YouTube Courses

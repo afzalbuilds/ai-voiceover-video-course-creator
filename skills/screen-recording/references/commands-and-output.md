@@ -33,7 +33,7 @@ For a program that asks questions or fills the whole screen (`vim`, `top`, `htop
 
 ## Private things
 
-When the output contains something that looks like a key, a token, a password, an e-mail address, a public IP address or a word from `private.txt`, the program names the kind and the line, and ends with an error. It does not repeat the secret. The file is written nevertheless, so do one of these before you go on:
+When the output contains something that looks like a key, a token, a password, an e-mail address, a public IP address, a hardware address or a word from `private.txt`, the program names the kind and the line, and ends with an error. It does not repeat the secret. The file is written nevertheless, so do one of these before you go on:
 
 - better: run the command in a clean test environment with invented names;
 - or `--replace "company-server=web-1"`;

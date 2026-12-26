@@ -71,6 +71,7 @@ Tell the user what you changed and what you saw, with times ("from 2:10 the term
 |---|---|
 | [editing.md](references/editing.md) | cutting anything, choosing export settings |
 | [recordings.md](references/recordings.md) | screen recordings or a camera in a lesson, `footage.json` |
+| [old-recordings.md](references/old-recordings.md) | a new course or video from recordings that already exist |
 | [sound-and-music.md](references/sound-and-music.md) | noise, loudness, music and its licences |
 | [captions.md](references/captions.md) | making, repairing, converting, translating captions |
 | [short-videos.md](references/short-videos.md) | Shorts, Reels, TikTok, square videos |
